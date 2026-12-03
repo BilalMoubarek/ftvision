@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { Shield, FileText, Cookie, Scale } from 'lucide-react';
+import { Shield, FileText, Cookie, Scale, Send, Camera } from 'lucide-react';
 import AdminContactButton from '@/components/AdminContactButton';
 
 export default function SiteFooter() {
@@ -22,6 +22,24 @@ return (
       </div>
 
       <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold">
+        <a
+          href="https://t.me"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-400 hover:bg-sky-500 hover:text-slate-950 transition"
+        >
+          <Send className="w-3.5 h-3.5" />
+          <span>Telegram</span>
+        </a>
+        <a
+          href="https://instagram.com"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-pink-500/10 border border-pink-500/30 text-pink-400 hover:bg-pink-500 hover:text-slate-950 transition"
+        >
+          <Camera className="w-3.5 h-3.5" />
+          <span>Instagram</span>
+        </a>
         <Link href="/terms" className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-orange-500/60 hover:text-orange-400 transition">
           <FileText className="w-3.5 h-3.5 text-orange-400" />
           <span>الشروط والأحكام</span>
