@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Server, Tv, Play, FastForward, AlertTriangle, CheckCircle2, RefreshCw } from 'lucide-react';
+import { Server, Tv, Play, FastForward, AlertTriangle, CheckCircle2, RefreshCw, Link2 } from 'lucide-react';
 import { saveWatchHistory } from '@/components/ContinueWatching';
 
 interface WatchSectionProps {
@@ -21,6 +21,7 @@ const FALLBACK_TIMEOUT_MS = 9000;
 
 export default function WatchSection({ id, type, seasons }: WatchSectionProps) {
 const [reportedServer, setReportedServer] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 const [server, setServer] = useState(1);
 const [season, setSeason] = useState(1);
 const [episode, setEpisode] = useState(1);
@@ -32,7 +33,35 @@ const [iframeLoaded, setIframeLoaded] = useState(false);
 const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 const normalizedType: "movie" | "tv" = type === "tv" ? "tv" : "movie";
 
-const clearFallbackTimer = () => {
+
+  const handleCopyWatchLink = async () => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (normalizedType === "tv") {
+      url.searchParams.set("season", String(season));
+      url.searchParams.set("episode", String(episode));
+    } else {
+      url.searchParams.delete("season");
+      url.searchParams.delete("episode");
+    }
+    const shareUrl = url.toString();
+    try {
+      await navigator.clipboard.writeText(shareUrl);
+    } catch {
+      const ta = document.createElement("textarea");
+      ta.value = shareUrl;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+    }
+    setCopiedLink(true);
+    setTimeout(() => setCopiedLink(false), 2000);
+  };
+
+  const clearFallbackTimer = () => {
 if (timerRef.current) {
   clearTimeout(timerRef.current);
   timerRef.current = null;
@@ -255,6 +284,24 @@ return (
           <span>الحلقة التالية</span>
         </button>
       )}
+
+      <button
+        type="button"
+        onClick={handleCopyWatchLink}
+        className="bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 px-3 py-1.5 rounded-xl text-xs font-bold transition flex items-center gap-1 cursor-pointer"
+      >
+        {copiedLink ? (
+          <>
+            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />
+            <span className="text-emerald-400">تم نسخ الرابط</span>
+          </>
+        ) : (
+          <>
+            <Link2 className="w-3.5 h-3.5 text-rose-400" />
+            <span>نسخ الرابط</span>
+          </>
+        )}
+      </button>
 
       <button
         type="button"
