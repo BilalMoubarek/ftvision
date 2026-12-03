@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import {
 Lock, Save, ShieldCheck, Megaphone, Tv, DollarSign,
 Server, LayoutDashboard, Search, RefreshCw, CheckCircle2,
-AlertCircle, Sliders, Eye, Palette, Globe, Code, MessageSquare, Trash2, Check, LogOut
+AlertCircle, Sliders, Eye, Palette, Globe, Code, MessageSquare, Trash2, Check, LogOut, ToggleLeft, Download, RotateCcw
 } from 'lucide-react';
 import {
 CONTACT_STORAGE_KEY,
@@ -30,7 +30,7 @@ export default function AdminDashboard() {
 const [authenticated, setAuthenticated] = useState(false);
 const [passcode, setPasscode] = useState('');
 const [loginError, setLoginError] = useState('');
-const [activeTab, setActiveTab] = useState<'stats' | 'messages' | 'branding' | 'content' | 'ads' | 'servers' | 'tmdb'>('stats');
+const [activeTab, setActiveTab] = useState<'stats' | 'messages' | 'servers' | 'sections' | 'content' | 'branding' | 'ads' | 'tmdb'>('stats');
 const [savedSuccess, setSavedSuccess] = useState(false);
 const [contactSavedSuccess, setContactSavedSuccess] = useState(false);
 
@@ -47,6 +47,11 @@ const [bannerAds, setBannerAds] = useState(false);
 const [monetagTag, setMonetagTag] = useState('');
 
 const [defaultServer, setDefaultServer] = useState('1');
+const [fallbackTimeout, setFallbackTimeout] = useState('9');
+
+const [showMoviesSection, setShowMoviesSection] = useState(true);
+const [showSeriesSection, setShowSeriesSection] = useState(true);
+const [showAnimeSection, setShowAnimeSection] = useState(true);
 
 const [contactSettings, setContactSettings] = useState<ContactSettings>(DEFAULT_CONTACT_SETTINGS);
 const [visitorMessages, setVisitorMessages] = useState<VisitorMessage[]>([]);
@@ -76,6 +81,12 @@ setBannerAds(localStorage.getItem('ftvision_ads_banner') === 'true');
 setMonetagTag(localStorage.getItem('ftvision_monetag_tag') || '');
 
 setDefaultServer(localStorage.getItem('ftvision_default_server') || '1');
+setFallbackTimeout(localStorage.getItem('ftvision_fallback_timeout') || '9');
+
+setShowMoviesSection(localStorage.getItem('ftvision_show_movies') !== 'false');
+setShowSeriesSection(localStorage.getItem('ftvision_show_series') !== 'false');
+setShowAnimeSection(localStorage.getItem('ftvision_show_anime') !== 'false');
+
 setContactSettings(getStoredContactSettings());
 loadMessages();
 
@@ -136,6 +147,12 @@ localStorage.setItem('ftvision_ads_popunder', popunderAds.toString());
 localStorage.setItem('ftvision_ads_banner', bannerAds.toString());
 localStorage.setItem('ftvision_monetag_tag', monetagTag);
 localStorage.setItem('ftvision_default_server', defaultServer);
+localStorage.setItem('ftvision_fallback_timeout', fallbackTimeout);
+
+localStorage.setItem('ftvision_show_movies', showMoviesSection.toString());
+localStorage.setItem('ftvision_show_series', showSeriesSection.toString());
+localStorage.setItem('ftvision_show_anime', showAnimeSection.toString());
+
 localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(contactSettings));
 window.dispatchEvent(new Event('ftvision-contact-updated'));
 window.dispatchEvent(new Event('storage'));
@@ -144,6 +161,37 @@ setSavedSuccess(true);
 setTimeout(() => {
   setSavedSuccess(false);
 }, 2500);
+};
+
+const exportBackup = () => {
+const data: Record<string, string | null> = {};
+for (let i = 0; i < localStorage.length; i++) {
+  const key = localStorage.key(i);
+  if (key && key.startsWith('ftvision_')) {
+    data[key] = localStorage.getItem(key);
+  }
+}
+const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+const url = URL.createObjectURL(blob);
+const a = document.createElement('a');
+a.href = url;
+a.download = `ftvision-settings-backup-${Date.now()}.json`;
+a.click();
+URL.revokeObjectURL(url);
+};
+
+const resetAllSettings = () => {
+if (confirm('هل أنت تأكد من إعادة ضبط جميع الإعدادات للوضع الافتراضي؟')) {
+  const keysToRemove: string[] = [];
+  for (let i = 0; i < localStorage.length; i++) {
+    const key = localStorage.key(i);
+    if (key && key.startsWith('ftvision_')) {
+      keysToRemove.push(key);
+    }
+  }
+  keysToRemove.forEach((k) => localStorage.removeItem(k));
+  window.location.reload();
+}
 };
 
 const saveContactSettings = (e: React.FormEvent) => {
@@ -237,17 +285,34 @@ return (
       </div>
       <div>
         <h1 className="text-2xl font-black text-white">مركز التحكم (FTVision Admin)</h1>
-        <p className="text-xs text-zinc-400">إدارة الهوية، المحتوى، الإعلانات، رسائل الزوار، والسيرفرات</p>
+        <p className="text-xs text-zinc-400">إدارة الأقسام، المشغل، الهوية، الرسائل، والإعلانات</p>
       </div>
     </div>
 
-    <div className="flex items-center gap-3">
+    <div className="flex items-center gap-2 flex-wrap">
       <button
         type="button"
         onClick={handleSaveAll}
-        className="bg-red-600 hover:bg-red-500 text-white font-black text-xs px-5 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-red-600/25 cursor-pointer"
+        className="bg-red-600 hover:bg-red-500 text-white font-black text-xs px-4 py-2.5 rounded-xl transition flex items-center gap-1.5 shadow-lg shadow-red-600/25 cursor-pointer"
       >
         <Save className="w-4 h-4" /> حفظ التغييرات
+      </button>
+      <button
+        type="button"
+        onClick={exportBackup}
+        className="bg-zinc-800 hover:bg-zinc-700 text-zinc-200 text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1 cursor-pointer border border-zinc-700"
+        title="تصدير النسخة الاحتياطية"
+      >
+        <Download className="w-3.5 h-3.5" />
+        <span>تصدير</span>
+      </button>
+      <button
+        type="button"
+        onClick={resetAllSettings}
+        className="bg-zinc-900 hover:bg-red-950/40 text-zinc-400 hover:text-red-400 text-xs px-3 py-2.5 rounded-xl transition flex items-center gap-1 cursor-pointer border border-zinc-800"
+        title="إعادة ضبط الإعدادات"
+      >
+        <RotateCcw className="w-3.5 h-3.5" />
       </button>
       <button
         type="button"
@@ -262,7 +327,7 @@ return (
 
   {savedSuccess && (
     <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs p-4 rounded-xl text-center font-bold flex items-center justify-center gap-2">
-      <CheckCircle2 className="w-4 h-4" /> تم حفظ الإعدادات وتطبيقها فوراً دون إعادة تحميل الصفحة.
+      <CheckCircle2 className="w-4 h-4" /> تم حفظ كافة التغييرات وتطبيقها مباشرة!
     </div>
   )}
 
@@ -270,7 +335,8 @@ return (
     {[
       { id: 'stats', label: 'حالة النظام', icon: LayoutDashboard },
       { id: 'messages', label: 'رسائل الزوار', icon: MessageSquare, badge: unreadCount },
-      { id: 'servers', label: 'السيرفرات الافتراضية', icon: Server },
+      { id: 'servers', label: 'سيرفرات المشاهدة', icon: Server },
+      { id: 'sections', label: 'تحكم الأقسام', icon: ToggleLeft },
       { id: 'content', label: 'التنبيهات والهيرو', icon: Megaphone },
       { id: 'branding', label: 'الهوية والفافيكون', icon: Palette },
       { id: 'ads', label: 'الإعلانات', icon: DollarSign },
@@ -334,38 +400,98 @@ return (
       </div>
 
       <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-2">
-        <span className="text-xs font-bold text-zinc-400">السيرفر الافتراضي</span>
-        <div className="text-2xl font-black text-red-400">سيرفر {defaultServer}</div>
-        <p className="text-[11px] text-zinc-500">يُطبق على المشغل عند بدء الجلسة</p>
+        <span className="text-xs font-bold text-zinc-400">السيرفر الافتراضي والمهلة</span>
+        <div className="text-xl font-black text-red-400">سيرفر {defaultServer} ({fallbackTimeout}ث)</div>
+        <p className="text-[11px] text-zinc-500">المهلة التلقائية قبل تحويل السيرفر فـ المشغل</p>
       </div>
     </div>
   )}
 
   {activeTab === 'servers' && (
-    <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-4">
+    <div className="space-y-6">
+      <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-4">
+        <h3 className="text-sm font-bold text-white flex items-center gap-2">
+          <Sliders className="w-4 h-4 text-red-500" /> اختيار السيرفر الافتراضي للبث
+        </h3>
+
+        <div className="space-y-3">
+          {[
+            { id: '1', name: 'سيرفر 1 (VidSrc XYZ)' },
+            { id: '2', name: 'سيرفر 2 (VidSrc TO)' },
+            { id: '3', name: 'سيرفر 3 (AutoEmbed)' },
+            { id: '4', name: 'سيرفر 4 (VidSrc ME)' },
+          ].map((srv) => (
+            <label key={srv.id} className="flex items-center gap-3 bg-zinc-950 p-3 rounded-xl border border-zinc-800/80 cursor-pointer hover:border-zinc-700">
+              <input
+                type="radio"
+                name="defaultServer"
+                value={srv.id}
+                checked={defaultServer === srv.id}
+                onChange={(e) => setDefaultServer(e.target.value)}
+                className="accent-red-600 w-4 h-4"
+              />
+              <span className="text-xs font-bold text-zinc-200">{srv.name}</span>
+            </label>
+          ))}
+        </div>
+      </div>
+
+      <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-3">
+        <h3 className="text-sm font-bold text-white flex items-center gap-2">
+          <RefreshCw className="w-4 h-4 text-red-500" /> مهلة التحويل التلقائي للسيرفر (Auto-Fallback Timeout)
+        </h3>
+        <p className="text-xs text-zinc-400">حدد الوقت بالثواني قبل التحويل للسيرفر الموالي في حالة التأخر:</p>
+        <div className="flex items-center gap-3">
+          <input
+            type="number"
+            min="3"
+            max="30"
+            value={fallbackTimeout}
+            onChange={(e) => setFallbackTimeout(e.target.value)}
+            className="w-28 bg-zinc-950 border border-zinc-800 rounded-xl px-3 py-2 text-xs font-bold text-white focus:outline-none focus:border-red-500"
+          />
+          <span className="text-xs text-zinc-400 font-bold">ثواني (الافتراضي: 9 ثواني)</span>
+        </div>
+      </div>
+    </div>
+  )}
+
+  {activeTab === 'sections' && (
+    <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-6">
       <h3 className="text-sm font-bold text-white flex items-center gap-2">
-        <Sliders className="w-4 h-4 text-red-500" /> اختيار السيرفر الافتراضي للبث
+        <ToggleLeft className="w-4 h-4 text-red-500" /> إظهار / إخفاء الأقسام الرئيسية فـ الصفحة الأولى
       </h3>
 
-      <div className="space-y-3">
-        {[
-          { id: '1', name: 'سيرفر 1 (VidSrc XYZ)' },
-          { id: '2', name: 'سيرفر 2 (VidSrc TO)' },
-          { id: '3', name: 'سيرفر 3 (AutoEmbed)' },
-          { id: '4', name: 'سيرفر 4 (VidSrc ME)' },
-        ].map((srv) => (
-          <label key={srv.id} className="flex items-center gap-3 bg-zinc-950 p-3 rounded-xl border border-zinc-800/80 cursor-pointer hover:border-zinc-700">
-            <input
-              type="radio"
-              name="defaultServer"
-              value={srv.id}
-              checked={defaultServer === srv.id}
-              onChange={(e) => setDefaultServer(e.target.value)}
-              className="accent-red-600 w-4 h-4"
-            />
-            <span className="text-xs font-bold text-zinc-200">{srv.name}</span>
-          </label>
-        ))}
+      <div className="space-y-4">
+        <div className="flex items-center justify-between p-3.5 bg-zinc-950 rounded-xl border border-zinc-800">
+          <span className="text-xs font-bold text-zinc-200">قسم الأفلام (Movies Section)</span>
+          <input
+            type="checkbox"
+            checked={showMoviesSection}
+            onChange={(e) => setShowMoviesSection(e.target.checked)}
+            className="w-5 h-5 accent-red-600 rounded cursor-pointer"
+          />
+        </div>
+
+        <div className="flex items-center justify-between p-3.5 bg-zinc-950 rounded-xl border border-zinc-800">
+          <span className="text-xs font-bold text-zinc-200">قسم المسلسلات (Series Section)</span>
+          <input
+            type="checkbox"
+            checked={showSeriesSection}
+            onChange={(e) => setShowSeriesSection(e.target.checked)}
+            className="w-5 h-5 accent-red-600 rounded cursor-pointer"
+          />
+        </div>
+
+        <div className="flex items-center justify-between p-3.5 bg-zinc-950 rounded-xl border border-zinc-800">
+          <span className="text-xs font-bold text-zinc-200">قسم الأنمي (Anime Section)</span>
+          <input
+            type="checkbox"
+            checked={showAnimeSection}
+            onChange={(e) => setShowAnimeSection(e.target.checked)}
+            className="w-5 h-5 accent-red-600 rounded cursor-pointer"
+          />
+        </div>
       </div>
     </div>
   )}
