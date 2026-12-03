@@ -34,6 +34,19 @@ export default function WatchSection({
 
 id, type, seasons }: WatchSectionProps) {
 
+useEffect(() => {
+try {
+  const savedIdx = localStorage.getItem("ftvision_fastest_server_idx");
+  if (savedIdx === null) return;
+  const targetBtn = document.querySelector(`[data-server-index="${savedIdx}"]`) as HTMLElement | null;
+  if (targetBtn && !localStorage.getItem("ftvision_last_server_idx")) {
+    localStorage.setItem("ftvision_last_server_idx", savedIdx);
+    targetBtn.click?.();
+  }
+} catch {}
+}, []);
+
+
 const triggerFastServerFallback = () => {
 try {
   const serverButtons = Array.from(document.querySelectorAll("[data-server-index]"));

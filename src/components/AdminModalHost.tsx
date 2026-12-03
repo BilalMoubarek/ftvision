@@ -6,6 +6,18 @@
 
 
 
+
+function saveFastestServerIndex(results: Array<{ index?: number; latencyMs?: number; ok?: boolean }>) {
+if (typeof window === "undefined" || !Array.isArray(results)) return;
+const connected = results.filter((r) => r && r.ok !== false && typeof r.latencyMs === "number" && r.latencyMs > 0);
+if (connected.length === 0) return;
+connected.sort((a, b) => Number(a.latencyMs) - Number(b.latencyMs));
+const bestIdx = typeof connected[0].index === "number" ? connected[0].index : 0;
+try {
+localStorage.setItem("ftvision_fastest_server_idx", String(bestIdx));
+} catch {}
+}
+
 import { useState, useEffect } from 'react';
 import {
 Lock, Save, ShieldCheck, Megaphone, Tv, DollarSign,
