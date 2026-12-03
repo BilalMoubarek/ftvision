@@ -23,7 +23,7 @@ return (
 
       <div className="flex flex-wrap items-center gap-2.5 text-xs font-bold">
         <a
-          href="https://t.me"
+          href="https://t.me/mr_spy_404"
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-sky-500/10 border border-sky-500/30 text-sky-400 hover:bg-sky-500 hover:text-slate-950 transition"
