@@ -7,6 +7,17 @@
 
 
 
+
+function getDeadServersList(): number[] {
+if (typeof window === "undefined") return [];
+try {
+const parsed = JSON.parse(localStorage.getItem("ftvision_dead_servers") || "[]");
+return Array.isArray(parsed) ? parsed.filter((n) => typeof n === "number") : [];
+} catch {
+return [];
+}
+}
+
 function saveFastestServerIndex(results: Array<{ index?: number; latencyMs?: number; ok?: boolean }>) {
 if (typeof window === "undefined" || !Array.isArray(results)) return;
 const connected = results.filter((r) => r && r.ok !== false && typeof r.latencyMs === "number" && r.latencyMs > 0);
