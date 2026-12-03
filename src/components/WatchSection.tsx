@@ -11,10 +11,10 @@ seasons?: any[];
 }
 
 const SERVERS = [
-{ id: 1, name: 'سيرفر 1 (EmbedSu Fast)' },
-{ id: 2, name: 'سيرفر 2 (VidSrc v2)' },
-{ id: 3, name: 'سيرفر 3 (VidSrc XYZ)' },
-{ id: 4, name: 'سيرفر 4 (VidSrc)' },
+{ id: 1, name: 'سيرفر 1 (VidSrc XYZ)' },
+{ id: 2, name: 'سيرفر 2 (VidSrc TO)' },
+{ id: 3, name: 'سيرفر 3 (AutoEmbed)' },
+{ id: 4, name: 'سيرفر 4 (VidSrc ME)' },
 ];
 const SERVER_IDS = SERVERS.map((s) => s.id);
 const FALLBACK_TIMEOUT_MS = 9000;
@@ -119,15 +119,15 @@ localStorage.setItem('ftvision_history', JSON.stringify(savedHistory.slice(0, 10
 
 const getEmbedUrl = () => {
 if (type === 'movie') {
-  if (server === 1) return `https://embed.su/embed/movie/${id}`;
-  if (server === 2) return `https://vidsrc.me/embed/movie?tmdb=${id}`;
-  if (server === 3) return `https://vidsrc.xyz/embed/movie/${id}`;
-  return `https://vidsrc.to/embed/movie/${id}`;
+  if (server === 1) return `https://vidsrc.xyz/embed/movie/${id}`;
+  if (server === 2) return `https://vidsrc.to/embed/movie/${id}`;
+  if (server === 3) return `https://player.autoembed.cc/embed/movie/${id}`;
+  return `https://vidsrc.me/embed/movie?tmdb=${id}`;
 } else {
-  if (server === 1) return `https://embed.su/embed/tv/${id}/${season}/${episode}`;
-  if (server === 2) return `https://vidsrc.me/embed/tv?tmdb=${id}&season=${season}&episode=${episode}`;
-  if (server === 3) return `https://vidsrc.xyz/embed/tv/${id}/${season}/${episode}`;
-  return `https://vidsrc.to/embed/tv/${id}/${season}/${episode}`;
+  if (server === 1) return `https://vidsrc.xyz/embed/tv/${id}/${season}/${episode}`;
+  if (server === 2) return `https://vidsrc.to/embed/tv/${id}/${season}/${episode}`;
+  if (server === 3) return `https://player.autoembed.cc/embed/tv/${id}/${season}/${episode}`;
+  return `https://vidsrc.me/embed/tv?tmdb=${id}&season=${season}&episode=${episode}`;
 }
 };
 
