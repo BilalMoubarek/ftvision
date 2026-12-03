@@ -1,204 +1,187 @@
-"use client";
+'use client';
 
-import React, { useEffect, useState } from "react";
-import { usePathname } from "next/navigation";
-import { MessageCircle, Send, X, CheckCircle2 } from "lucide-react";
+import { useEffect, useState } from 'react';
+import { MessageCircle, X, Send, CheckCircle2 } from 'lucide-react';
+
+export const CONTACT_STORAGE_KEY = 'ftvision_admin_contact_v1';
+export const MESSAGES_STORAGE_KEY = 'ftvision_admin_messages_v1';
 
 export interface ContactSettings {
-  showContactButton: boolean;
-  contactUrl: string;
-  contactLabel: string;
+showContactButton: boolean;
+contactLabel: string;
+contactUrl: string;
 }
 
 export interface VisitorMessage {
-  id: string;
-  topic: string;
-  message: string;
-  page: string;
-  createdAt: string;
-  read: boolean;
+id: string;
+topic: string;
+message: string;
+page: string;
+createdAt: string;
+read: boolean;
 }
 
-export const CONTACT_STORAGE_KEY = "ftvision_admin_contact_v1";
-export const MESSAGES_STORAGE_KEY = "ftvision_admin_messages_v1";
-
 export const DEFAULT_CONTACT_SETTINGS: ContactSettings = {
-  showContactButton: true,
-  contactUrl: "",
-  contactLabel: "تواصل مع الأدمن",
+showContactButton: true,
+contactLabel: 'تواصل مع الأدمن',
+contactUrl: '',
 };
 
 export function getStoredContactSettings(): ContactSettings {
-  if (typeof window === "undefined") return DEFAULT_CONTACT_SETTINGS;
-  try {
-    const raw = window.localStorage.getItem(CONTACT_STORAGE_KEY);
-    if (!raw) return DEFAULT_CONTACT_SETTINGS;
-    const parsed = JSON.parse(raw);
-    return {
-      showContactButton:
-        typeof parsed.showContactButton === "boolean"
-          ? parsed.showContactButton
-          : DEFAULT_CONTACT_SETTINGS.showContactButton,
-      contactUrl:
-        typeof parsed.contactUrl === "string"
-          ? parsed.contactUrl.trim()
-          : DEFAULT_CONTACT_SETTINGS.contactUrl,
-      contactLabel:
-        typeof parsed.contactLabel === "string" && parsed.contactLabel.trim()
-          ? parsed.contactLabel.trim()
-          : DEFAULT_CONTACT_SETTINGS.contactLabel,
-    };
-  } catch {
-    return DEFAULT_CONTACT_SETTINGS;
-  }
+if (typeof window === 'undefined') return DEFAULT_CONTACT_SETTINGS;
+try {
+const raw = window.localStorage.getItem(CONTACT_STORAGE_KEY);
+if (!raw) return DEFAULT_CONTACT_SETTINGS;
+const parsed = JSON.parse(raw);
+return {
+  showContactButton:
+    typeof parsed.showContactButton === 'boolean' ? parsed.showContactButton : true,
+  contactLabel:
+    typeof parsed.contactLabel === 'string' && parsed.contactLabel.trim()
+      ? parsed.contactLabel
+      : 'تواصل مع الأدمن',
+  contactUrl: typeof parsed.contactUrl === 'string' ? parsed.contactUrl : '',
+};
+} catch {
+return DEFAULT_CONTACT_SETTINGS;
+}
 }
 
 export function getStoredVisitorMessages(): VisitorMessage[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const raw = window.localStorage.getItem(MESSAGES_STORAGE_KEY);
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
+if (typeof window === 'undefined') return [];
+try {
+const raw = window.localStorage.getItem(MESSAGES_STORAGE_KEY);
+if (!raw) return [];
+const parsed = JSON.parse(raw);
+return Array.isArray(parsed) ? parsed : [];
+} catch {
+return [];
+}
 }
 
 export default function AdminContactButton() {
-  const pathname = usePathname();
-  const [settings, setSettings] = useState<ContactSettings>(
-    DEFAULT_CONTACT_SETTINGS
-  );
-  const [open, setOpen] = useState(false);
-  const [topic, setTopic] = useState("طلب فيلم / أنمي");
-  const [message, setMessage] = useState("");
-  const [sentSuccess, setSentSuccess] = useState(false);
+const [settings, setSettings] = useState<ContactSettings>(DEFAULT_CONTACT_SETTINGS);
+const [open, setOpen] = useState(false);
+const [topic, setTopic] = useState('اقتراح أو استفسار');
+const [message, setMessage] = useState('');
+const [sent, setSent] = useState(false);
 
-  useEffect(() => {
-    setSettings(getStoredContactSettings());
+useEffect(() => {
+setSettings(getStoredContactSettings());
+const sync = () => setSettings(getStoredContactSettings());
+window.addEventListener('storage', sync);
+window.addEventListener('ftvision-contact-updated', sync);
+return () => {
+  window.removeEventListener('storage', sync);
+  window.removeEventListener('ftvision-contact-updated', sync);
+};
+}, []);
 
-    const handleStorage = () => {
-      setSettings(getStoredContactSettings());
-    };
+if (!settings.showContactButton) return null;
 
-    window.addEventListener("storage", handleStorage);
-    window.addEventListener("ftvision-contact-updated", handleStorage);
-    return () => {
-      window.removeEventListener("storage", handleStorage);
-      window.removeEventListener("ftvision-contact-updated", handleStorage);
-    };
-  }, []);
+const handleTrigger = () => {
+if (settings.contactUrl && settings.contactUrl.trim()) {
+  window.open(settings.contactUrl.trim(), '_blank', 'noopener,noreferrer');
+  return;
+}
+setOpen(true);
+setSent(false);
+};
 
-  if (pathname?.startsWith("/admin") || !settings.showContactButton) {
-    return null;
-  }
+const handleSubmit = (e: React.FormEvent) => {
+e.preventDefault();
+const trimmed = message.trim();
+if (!trimmed) return;
 
-  const handleSend = (e: React.FormEvent) => {
-    e.preventDefault();
-    const cleanText = message.trim();
-    if (!cleanText) return;
+const current = getStoredVisitorMessages();
+const entry: VisitorMessage = {
+  id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
+  topic,
+  message: trimmed,
+  page: typeof window !== 'undefined' ? window.location.pathname : '/',
+  createdAt: new Date().toLocaleString('ar-MA'),
+  read: false,
+};
 
-    const newMsg: VisitorMessage = {
-      id: `${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-      topic,
-      message: cleanText,
-      page: pathname || "/",
-      createdAt: new Date().toLocaleString("ar-MA"),
-      read: false,
-    };
+window.localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify([entry, ...current]));
+window.dispatchEvent(new Event('ftvision-messages-updated'));
+setMessage('');
+setSent(true);
+setTimeout(() => {
+  setSent(false);
+  setOpen(false);
+}, 1100);
+};
 
-    const existing = getStoredVisitorMessages();
-    const updated = [newMsg, ...existing];
-    window.localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify(updated));
-    window.dispatchEvent(new Event("ftvision-messages-updated"));
+return (
+<>
+  <button
+    type="button"
+    onClick={handleTrigger}
+    className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-orange-500/15 hover:bg-orange-500 text-orange-300 hover:text-slate-950 border border-orange-500/40 text-xs font-black transition"
+  >
+    <MessageCircle className="w-3.5 h-3.5" />
+    <span>{settings.contactLabel}</span>
+  </button>
 
-    setMessage("");
-    setSentSuccess(true);
-    setTimeout(() => {
-      setSentSuccess(false);
-      setOpen(false);
-    }, 1100);
-  };
+  {open && (
+    <div className="fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-4" dir="rtl">
+      <div className="bg-[#0b1120] border border-slate-800 rounded-2xl max-w-md w-full p-5 space-y-4 text-white shadow-2xl">
+        <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+          <h3 className="text-sm font-black text-orange-400">{settings.contactLabel}</h3>
+          <button
+            type="button"
+            onClick={() => setOpen(false)}
+            className="p-1.5 rounded-lg bg-slate-900 text-slate-400 hover:text-white"
+          >
+            <X className="w-4 h-4" />
+          </button>
+        </div>
 
-  return (
-    <>
-      <button
-        type="button"
-        onClick={() => setOpen(true)}
-        aria-label={settings.contactLabel}
-        className="fixed bottom-5 right-5 z-40 flex items-center gap-2 rounded-full bg-red-600 px-3.5 py-2.5 text-xs font-medium text-white shadow-lg transition hover:bg-red-500 active:scale-95"
-      >
-        <MessageCircle className="h-4 w-4 shrink-0" />
-        <span className="hidden sm:inline">{settings.contactLabel}</span>
-      </button>
-
-      {open && (
-        <div className="fixed inset-0 z-50 flex items-end justify-end bg-black/70 p-4 sm:items-center sm:justify-center">
-          <div className="w-full max-w-sm rounded-2xl border border-zinc-800 bg-zinc-950 p-4 text-zinc-100 shadow-2xl">
-            <div className="mb-3 flex items-center justify-between">
-              <h3 className="text-sm font-semibold">{settings.contactLabel}</h3>
-              <button
-                type="button"
-                onClick={() => setOpen(false)}
-                className="rounded-lg p-1 text-zinc-400 hover:bg-zinc-900 hover:text-white"
+        {sent ? (
+          <div className="py-6 text-center text-emerald-400 text-xs font-bold flex items-center justify-center gap-2">
+            <CheckCircle2 className="w-4 h-4" />
+            <span>تم إرسال رسالتك بنجاح!</span>
+          </div>
+        ) : (
+          <form onSubmit={handleSubmit} className="space-y-3">
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">الموضوع</label>
+              <select
+                value={topic}
+                onChange={(e) => setTopic(e.target.value)}
+                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white"
               >
-                <X className="h-4 w-4" />
-              </button>
+                <option value="اقتراح أو استفسار">اقتراح أو استفسار</option>
+                <option value="إبلاغ عن رابط أو عرض">إبلاغ عن رابط أو عرض</option>
+                <option value="ملاحظة تقنية">ملاحظة تقنية</option>
+              </select>
             </div>
 
-            {sentSuccess ? (
-              <div className="flex flex-col items-center justify-center py-6 text-center">
-                <CheckCircle2 className="mb-2 h-8 w-8 text-emerald-500" />
-                <p className="text-xs font-medium text-emerald-400">
-                  تم إرسال رسالتك إلى لوحة الأدمن بنجاح
-                </p>
-              </div>
-            ) : (
-              <form onSubmit={handleSend} className="space-y-3">
-                <div>
-                  <label className="mb-1 block text-xs text-zinc-400">
-                    نوع الرسالة
-                  </label>
-                  <select
-                    value={topic}
-                    onChange={(e) => setTopic(e.target.value)}
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white focus:border-red-500 focus:outline-none"
-                  >
-                    <option value="طلب فيلم / أنمي">طلب فيلم / أنمي</option>
-                    <option value="إبلاغ عن سيرفر أو حلقة">
-                      إبلاغ عن سيرفر أو حلقة
-                    </option>
-                    <option value="اقتراح أو ملاحظة">اقتراح أو ملاحظة</option>
-                  </select>
-                </div>
+            <div>
+              <label className="block text-xs text-slate-400 mb-1">الرسالة</label>
+              <textarea
+                rows={4}
+                required
+                value={message}
+                onChange={(e) => setMessage(e.target.value)}
+                placeholder="اكتب رسالتك هنا..."
+                className="w-full rounded-xl bg-slate-950 border border-slate-800 px-3 py-2 text-xs text-white"
+              />
+            </div>
 
-                <div>
-                  <label className="mb-1 block text-xs text-zinc-400">
-                    التفاصيل (اسم العمل أو رقم الحلقة)
-                  </label>
-                  <textarea
-                    rows={3}
-                    required
-                    value={message}
-                    onChange={(e) => setMessage(e.target.value)}
-                    placeholder="مثلاً: زيد الحلقة الجديدة أو شوف السيرفر رقم 2..."
-                    className="w-full rounded-lg border border-zinc-800 bg-zinc-900 px-3 py-2 text-xs text-white placeholder:text-zinc-500 focus:border-red-500 focus:outline-none"
-                  />
-                </div>
-
-                <button
-                  type="submit"
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-red-600 py-2 text-xs font-medium text-white transition hover:bg-red-500"
-                >
-                  <Send className="h-3.5 w-3.5" />
-                  <span>إرسال إلى الأدمن</span>
-                </button>
-              </form>
-            )}
-          </div>
-        </div>
-      )}
-    </>
-  );
+            <button
+              type="submit"
+              className="w-full rounded-xl bg-orange-500 hover:bg-orange-400 text-slate-950 font-black py-2.5 text-xs flex items-center justify-center gap-2 transition"
+            >
+              <Send className="w-3.5 h-3.5" />
+              <span>إرسال</span>
+            </button>
+          </form>
+        )}
+      </div>
+    </div>
+  )}
+</>
+);
 }
