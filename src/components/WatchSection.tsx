@@ -19,7 +19,19 @@ const SERVERS = [
 const SERVER_IDS = SERVERS.map((s) => s.id);
 const FALLBACK_TIMEOUT_MS = 9000;
 
-export default function WatchSection({ id, type, seasons }: WatchSectionProps) {
+
+function decodeServerUrl(encoded: string): string {
+try {
+if (!encoded) return "";
+if (/^https?:\/\//i.test(encoded)) return encoded;
+return atob(encoded);
+} catch {
+return encoded;
+}
+}
+
+export default function WatchSection({
+id, type, seasons }: WatchSectionProps) {
 const [reportedServer, setReportedServer] = useState(false);
   const [copiedLink, setCopiedLink] = useState(false);
 const [server, setServer] = useState(1);
