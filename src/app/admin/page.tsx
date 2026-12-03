@@ -14,7 +14,15 @@ import {
   DEFAULT_CONTACT_SETTINGS,
   getStoredContactSettings,
   getStoredVisitorMessages,
-} from "@/components/AdminContactButton";
+} from '@/components/AdminContactButton';
+
+interface TmdbSearchItem {
+  id: number;
+  title?: string;
+  name?: string;
+  poster_path?: string | null;
+  media_type?: string;
+}
 
 export default function AdminDashboard() {
   const [authenticated, setAuthenticated] = useState(false);
@@ -46,7 +54,7 @@ export default function AdminDashboard() {
 
   // TMDB Explorer
   const [searchQuery, setSearchQuery] = useState('');
-  const [searchResults, setSearchResults] = useState<any[]>([]);
+  const [searchResults, setSearchResults] = useState<TmdbSearchItem[]>([]);
   const [isSearching, setIsSearching] = useState(false);
 
   // System Health
@@ -69,24 +77,30 @@ export default function AdminDashboard() {
     setNoticeColor(localStorage.getItem('ftvision_notice_color') || 'red');
     setHeroId(localStorage.getItem('ftvision_hero_id') || '37854');
     setHeroType(localStorage.getItem('ftvision_hero_type') || 'tv');
-    setPopunderAds(false);
-    setBannerAds(false);
-    setMonetagTag('');
+
+    setPopunderAds(localStorage.getItem('ftvision_ads_popunder') === 'true');
+    setBannerAds(localStorage.getItem('ftvision_ads_banner') === 'true');
+    setMonetagTag(localStorage.getItem('ftvision_monetag_tag') || '');
+
     setDefaultServer(localStorage.getItem('ftvision_default_server') || '1');
     setContactSettings(getStoredContactSettings());
     loadMessages();
 
-    const watchlist = JSON.parse(localStorage.getItem('ftvision_watchlist') || '[]');
-    setSavedItemsCount(watchlist.length);
+    try {
+      const watchlist = JSON.parse(localStorage.getItem('ftvision_watchlist') || '[]');
+      setSavedItemsCount(Array.isArray(watchlist) ? watchlist.length : 0);
+    } catch {
+      setSavedItemsCount(0);
+    }
 
     checkApiConnection();
 
     const handleMsgEvent = () => loadMessages();
-    window.addEventListener("storage", handleMsgEvent);
-    window.addEventListener("ftvision-messages-updated", handleMsgEvent);
+    window.addEventListener('storage', handleMsgEvent);
+    window.addEventListener('ftvision-messages-updated', handleMsgEvent);
     return () => {
-      window.removeEventListener("storage", handleMsgEvent);
-      window.removeEventListener("ftvision-messages-updated", handleMsgEvent);
+      window.removeEventListener('storage', handleMsgEvent);
+      window.removeEventListener('ftvision-messages-updated', handleMsgEvent);
     };
   }, []);
 
@@ -106,7 +120,7 @@ export default function AdminDashboard() {
     e.preventDefault();
     if (passcode === ADMIN_PASS) {
       setAuthenticated(true);
-      } else {
+    } else {
       alert('رمز المرور غير صحيح!');
     }
   };
@@ -119,24 +133,24 @@ export default function AdminDashboard() {
     localStorage.setItem('ftvision_notice_color', noticeColor);
     localStorage.setItem('ftvision_hero_id', heroId);
     localStorage.setItem('ftvision_hero_type', heroType);
-    localStorage.setItem('ftvision_ads_popunder_disabled', popunderAds.toString());
-    localStorage.setItem('ftvision_ads_banner', 'false');
-    localStorage.setItem('ftvision_monetag_tag_disabled', monetagTag);
+    localStorage.setItem('ftvision_ads_popunder', popunderAds.toString());
+    localStorage.setItem('ftvision_ads_banner', bannerAds.toString());
+    localStorage.setItem('ftvision_monetag_tag', monetagTag);
     localStorage.setItem('ftvision_default_server', defaultServer);
     localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(contactSettings));
-    window.dispatchEvent(new Event("ftvision-contact-updated"));
+    window.dispatchEvent(new Event('ftvision-contact-updated'));
 
     setSavedSuccess(true);
     setTimeout(() => {
       setSavedSuccess(false);
       window.location.reload();
-    }, 1500);
+    }, 1200);
   };
 
   const saveContactSettings = (e: React.FormEvent) => {
     e.preventDefault();
     window.localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(contactSettings));
-    window.dispatchEvent(new Event("ftvision-contact-updated"));
+    window.dispatchEvent(new Event('ftvision-contact-updated'));
     setContactSavedSuccess(true);
     setTimeout(() => setContactSavedSuccess(false), 2000);
   };
@@ -161,9 +175,11 @@ export default function AdminDashboard() {
     setIsSearching(true);
     try {
       const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || '300114b116c2f9173cc2a6436f334808';
-      const res = await fetch(`https://api.themoviedb.org/3/search/multi?api_key=${apiKey}&query=${encodeURIComponent(searchQuery)}&language=ar-SA`);
+      const res = await fetch(
+        `https://api.themoviedb.org/3/search/multi?api_key=${apiKey}&query=${encodeURIComponent(searchQuery)}&language=en-US`
+      );
       const data = await res.json();
-      setSearchResults(data.results || []);
+      setSearchResults(Array.isArray(data.results) ? data.results : []);
     } catch (err) {
       console.error(err);
     } finally {
@@ -175,10 +191,10 @@ export default function AdminDashboard() {
 
   if (!authenticated) {
     return (
-      <div className="min-h-[65vh] flex items-center justify-center p-4">
+      <div className="min-h-[65vh] flex items-center justify-center p-4" dir="rtl">
         <form onSubmit={handleLogin} className="bg-slate-900 border border-slate-800 p-8 rounded-3xl max-w-sm w-full space-y-6 shadow-2xl">
           <div className="text-center space-y-2">
-            <div className="w-14 h-14 bg-red-600/10 text-red-500 rounded-2xl flex items-center justify-center mx-auto border border-red-500/20">
+            <div className="w-14 h-14 bg-orange-500/10 text-orange-400 rounded-2xl flex items-center justify-center mx-auto border border-orange-500/20">
               <Lock className="w-7 h-7" />
             </div>
             <h1 className="text-2xl font-black text-white">لوحة تحكم FTVision</h1>
@@ -190,12 +206,12 @@ export default function AdminDashboard() {
             placeholder="Passcode..."
             value={passcode}
             onChange={(e) => setPasscode(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-red-500 transition"
+            className="w-full bg-slate-950 border border-slate-800 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 transition"
           />
 
           <button
             type="submit"
-            className="w-full bg-red-600 hover:bg-red-700 text-white font-bold py-3 rounded-xl transition text-xs shadow-lg shadow-red-600/30"
+            className="w-full bg-orange-500 hover:bg-orange-400 text-slate-950 font-black py-3 rounded-xl transition text-xs shadow-lg shadow-orange-500/25"
           >
             دخول لوحة التحكم
           </button>
@@ -205,10 +221,10 @@ export default function AdminDashboard() {
   }
 
   return (
-    <div className="max-w-6xl mx-auto space-y-8">
+    <div className="max-w-6xl mx-auto space-y-8 text-white" dir="rtl">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-red-600/10 border border-red-500/20 rounded-2xl text-red-500">
+          <div className="p-2.5 bg-orange-500/10 border border-orange-500/20 rounded-2xl text-orange-400">
             <ShieldCheck className="w-7 h-7" />
           </div>
           <div>
@@ -219,16 +235,15 @@ export default function AdminDashboard() {
 
         <div className="flex items-center gap-3">
           <button
+            type="button"
             onClick={handleSaveAll}
-            className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-5 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-red-600/30"
+            className="bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-xs px-5 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-orange-500/25"
           >
             <Save className="w-4 h-4" /> حفظ كافة التغييرات
           </button>
           <button
-            onClick={() => {
-              
-              setAuthenticated(false);
-            }}
+            type="button"
+            onClick={() => setAuthenticated(false)}
             className="text-xs text-slate-400 hover:text-white bg-slate-900 border border-slate-800 px-3 py-2.5 rounded-xl transition"
           >
             خروج
@@ -238,79 +253,45 @@ export default function AdminDashboard() {
 
       {savedSuccess && (
         <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs p-4 rounded-xl text-center font-bold flex items-center justify-center gap-2">
-          <CheckCircle2 className="w-4 h-4" /> تم حفظ الإعدادات وتحديث الأيقونة والموقع فوراً!
+          <CheckCircle2 className="w-4 h-4" /> تم حفظ الإعدادات وتحديث الموقع فوراً!
         </div>
       )}
 
       {/* Tabs */}
       <div className="flex border-b border-slate-800 overflow-x-auto gap-2">
-        <button
-          onClick={() => setActiveTab('stats')}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 text-xs font-bold transition whitespace-nowrap ${
-            activeTab === 'stats' ? 'border-red-500 text-red-500' : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <LayoutDashboard className="w-4 h-4" /> حالة النظام
-        </button>
-
-        <button
-          onClick={() => { setActiveTab('messages'); loadMessages(); }}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 text-xs font-bold transition whitespace-nowrap ${
-            activeTab === 'messages' ? 'border-red-500 text-red-500' : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <MessageSquare className="w-4 h-4" /> رسائل الزوار
-          {unreadCount > 0 && (
-            <span className="bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded-full">
-              {unreadCount}
-            </span>
-          )}
-        </button>
-
-        <button
-          onClick={() => setActiveTab('branding')}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 text-xs font-bold transition whitespace-nowrap ${
-            activeTab === 'branding' ? 'border-red-500 text-red-500' : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Palette className="w-4 h-4" /> اللوجو والفافيكون (Branding)
-        </button>
-
-        <button
-          onClick={() => setActiveTab('content')}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 text-xs font-bold transition whitespace-nowrap ${
-            activeTab === 'content' ? 'border-red-500 text-red-500' : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Megaphone className="w-4 h-4" /> التنبيهات والهيرو
-        </button>
-
-        <button
-          onClick={() => setActiveTab('ads')}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 text-xs font-bold transition whitespace-nowrap ${
-            activeTab === 'ads' ? 'border-red-500 text-red-500' : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <DollarSign className="w-4 h-4" /> شبكات الإعلانات
-        </button>
-
-        <button
-          onClick={() => setActiveTab('servers')}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 text-xs font-bold transition whitespace-nowrap ${
-            activeTab === 'servers' ? 'border-red-500 text-red-500' : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Server className="w-4 h-4" /> أولوية السيرفرات
-        </button>
-
-        <button
-          onClick={() => setActiveTab('tmdb')}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 text-xs font-bold transition whitespace-nowrap ${
-            activeTab === 'tmdb' ? 'border-red-500 text-red-500' : 'border-transparent text-slate-400 hover:text-slate-200'
-          }`}
-        >
-          <Search className="w-4 h-4" /> مستكشف TMDB
-        </button>
+        {[
+          { id: 'stats', label: 'حالة النظام', icon: LayoutDashboard },
+          { id: 'messages', label: 'رسائل الزوار', icon: MessageSquare, badge: unreadCount },
+          { id: 'branding', label: 'اللوجو والفافيكون', icon: Palette },
+          { id: 'content', label: 'التنبيهات والهيرو', icon: Megaphone },
+          { id: 'ads', label: 'شبكات الإعلانات', icon: DollarSign },
+          { id: 'servers', label: 'أولوية السيرفرات', icon: Server },
+          { id: 'tmdb', label: 'مستكشف TMDB', icon: Search },
+        ].map((tab) => {
+          const Icon = tab.icon;
+          const active = activeTab === tab.id;
+          return (
+            <button
+              key={tab.id}
+              type="button"
+              onClick={() => {
+                setActiveTab(tab.id as typeof activeTab);
+                if (tab.id === 'messages') loadMessages();
+              }}
+              className={`flex items-center gap-2 px-4 py-3 border-b-2 text-xs font-bold transition whitespace-nowrap ${
+                active ? 'border-orange-500 text-orange-400' : 'border-transparent text-slate-400 hover:text-slate-200'
+              }`}
+            >
+              <Icon className="w-4 h-4" />
+              <span>{tab.label}</span>
+              {typeof tab.badge === 'number' && tab.badge > 0 && (
+                <span className="bg-orange-500 text-slate-950 text-[10px] px-1.5 py-0.5 rounded-full font-black">
+                  {tab.badge}
+                </span>
+              )}
+            </button>
+          );
+        })}
       </div>
 
       {/* Tab 1: Stats */}
@@ -319,10 +300,20 @@ export default function AdminDashboard() {
           <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-2">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-slate-400">اتصال TMDB API</span>
-              {apiStatus === 'online' ? <CheckCircle2 className="w-5 h-5 text-emerald-400" /> : <AlertCircle className="w-5 h-5 text-amber-400 animate-pulse" />}
+              {apiStatus === 'online' ? (
+                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+              ) : (
+                <AlertCircle className="w-5 h-5 text-amber-400 animate-pulse" />
+              )}
             </div>
-            <div className="text-xl font-black text-white">{apiStatus === 'online' ? 'شغال بدون مشاكل' : 'جاري الفحص...'}</div>
-            <button onClick={checkApiConnection} className="text-[11px] text-red-400 font-bold flex items-center gap-1 hover:underline pt-2">
+            <div className="text-xl font-black text-white">
+              {apiStatus === 'online' ? 'شغال بدون مشاكل' : 'جاري الفحص...'}
+            </div>
+            <button
+              type="button"
+              onClick={checkApiConnection}
+              className="text-[11px] text-orange-400 font-bold flex items-center gap-1 hover:underline pt-2"
+            >
               <RefreshCw className="w-3 h-3" /> إعادة الفحص
             </button>
           </div>
@@ -330,12 +321,14 @@ export default function AdminDashboard() {
           <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-2">
             <span className="text-xs font-bold text-slate-400">رسائل الزوار الجديدة</span>
             <div className="text-3xl font-black text-white">{unreadCount}</div>
-            <p className="text-[11px] text-slate-500">إجمالي الرسائل المحفوظة: {visitorMessages.length}</p>
+            <p className="text-[11px] text-slate-500">
+              إجمالي الرسائل: {visitorMessages.length} | المفضلة: {savedItemsCount}
+            </p>
           </div>
 
           <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-2">
             <span className="text-xs font-bold text-slate-400">السيرفر الافتراضي</span>
-            <div className="text-2xl font-black text-red-500">سيرفر {defaultServer}</div>
+            <div className="text-2xl font-black text-orange-400">سيرفر {defaultServer}</div>
             <p className="text-[11px] text-slate-500">VidSrc / 2Embed Provider</p>
           </div>
         </div>
@@ -347,7 +340,7 @@ export default function AdminDashboard() {
           <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <MessageSquare className="w-4 h-4 text-red-500" /> الرسائل والطلبات الواردة من الزوار
+                <MessageSquare className="w-4 h-4 text-orange-400" /> الرسائل والطلبات الواردة من الزوار
               </h3>
               <button
                 type="button"
@@ -369,15 +362,15 @@ export default function AdminDashboard() {
                     key={msg.id}
                     className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                       msg.read
-                        ? "bg-slate-950/60 border-slate-800/70 opacity-75"
-                        : "bg-slate-950 border-red-500/30"
+                        ? 'bg-slate-950/60 border-slate-800/70 opacity-75'
+                        : 'bg-slate-950 border-orange-500/30'
                     }`}
                   >
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-xs font-bold text-red-400">{msg.topic}</span>
+                        <span className="text-xs font-bold text-orange-400">{msg.topic}</span>
                         {!msg.read && (
-                          <span className="text-[10px] bg-red-600 text-white px-2 py-0.5 rounded-full font-bold">
+                          <span className="text-[10px] bg-orange-500 text-slate-950 px-2 py-0.5 rounded-full font-black">
                             جديد
                           </span>
                         )}
@@ -394,7 +387,7 @@ export default function AdminDashboard() {
                         className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg flex items-center gap-1"
                       >
                         <Check className="w-3.5 h-3.5" />
-                        {msg.read ? "غير مقروء" : "تمت القراءة"}
+                        {msg.read ? 'غير مقروء' : 'تمت القراءة'}
                       </button>
                       <button
                         type="button"
@@ -427,29 +420,47 @@ export default function AdminDashboard() {
                     showContactButton: e.target.checked,
                   })
                 }
-                className="h-4 w-4 accent-red-600"
+                className="h-4 w-4 accent-orange-500"
               />
             </div>
 
-            <div>
-              <label className="mb-1 block text-xs text-slate-400">نص الزر</label>
-              <input
-                type="text"
-                value={contactSettings.contactLabel}
-                onChange={(e) =>
-                  setContactSettings({
-                    ...contactSettings,
-                    contactLabel: e.target.value,
-                  })
-                }
-                className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2.5 text-xs text-white"
-              />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <div>
+                <label className="mb-1 block text-xs text-slate-400">نص الزر</label>
+                <input
+                  type="text"
+                  value={contactSettings.contactLabel}
+                  onChange={(e) =>
+                    setContactSettings({
+                      ...contactSettings,
+                      contactLabel: e.target.value,
+                    })
+                  }
+                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2.5 text-xs text-white"
+                />
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs text-slate-400">رابط مباشر اختياري (Contact URL)</label>
+                <input
+                  type="text"
+                  value={contactSettings.contactUrl}
+                  onChange={(e) =>
+                    setContactSettings({
+                      ...contactSettings,
+                      contactUrl: e.target.value,
+                    })
+                  }
+                  placeholder="https://..."
+                  className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2.5 text-xs text-white"
+                />
+              </div>
             </div>
 
             <div className="flex items-center gap-3">
               <button
                 type="submit"
-                className="rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-700"
+                className="rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-black text-slate-950 hover:bg-orange-400"
               >
                 حفظ إعدادات الزر
               </button>
@@ -463,49 +474,45 @@ export default function AdminDashboard() {
 
       {/* Tab 2: Branding & Favicon */}
       {activeTab === 'branding' && (
-        <div className="space-y-6">
-          <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
-            <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Globe className="w-4 h-4 text-red-500" /> اسم المنصة والشعار (Logo Branding)
-            </h3>
+        <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+          <h3 className="text-sm font-bold text-white flex items-center gap-2">
+            <Globe className="w-4 h-4 text-orange-400" /> اسم المنصة والشعار (Logo Branding)
+          </h3>
 
-            <div className="space-y-2">
-              <label className="text-xs text-slate-400 font-semibold">اسم المنصة (Logo Text):</label>
+          <div className="space-y-2">
+            <label className="text-xs text-slate-400 font-semibold">اسم المنصة (Logo Text):</label>
+            <input
+              type="text"
+              value={siteName}
+              onChange={(e) => setSiteName(e.target.value)}
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
+            />
+          </div>
+
+          <div className="space-y-2">
+            <label className="text-xs text-slate-400 font-semibold">رابط أيقونة المتصفح (Favicon URL):</label>
+            <div className="flex gap-2">
               <input
                 type="text"
-                value={siteName}
-                onChange={(e) => setSiteName(e.target.value)}
-                placeholder="مثال: FTVISION أو ANIMEFLIX"
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
+                value={siteFavicon}
+                onChange={(e) => setSiteFavicon(e.target.value)}
+                placeholder="https://i.imgur.com/your-icon.png"
+                className="flex-1 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
               />
+              {siteFavicon && (
+                <img src={siteFavicon} alt="Favicon Preview" className="w-10 h-10 object-contain rounded-lg border border-slate-800 bg-black p-1" />
+              )}
             </div>
+          </div>
 
-            <div className="space-y-2">
-              <label className="text-xs text-slate-400 font-semibold">رابط أيقونة المتصفح الفوقانية (Favicon Image URL):</label>
-              <div className="flex gap-2">
-                <input
-                  type="text"
-                  value={siteFavicon}
-                  onChange={(e) => setSiteFavicon(e.target.value)}
-                  placeholder="مثال: https://i.imgur.com/your-icon.png"
-                  className="flex-1 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
-                />
-                {siteFavicon && (
-                  <img src={siteFavicon} alt="Favicon Preview" className="w-10 h-10 object-contain rounded-lg border border-slate-800 bg-black p-1" />
-                )}
-              </div>
-              <p className="text-[11px] text-slate-500">ضع رابط مباشر لصورة PNG أو ICO صغيرة لتبدو كأيقونة في تبويبات المتصفح.</p>
-            </div>
-
-            <div className="space-y-2">
-              <label className="text-xs text-slate-400 font-semibold">وصف الموقع لمحركات البحث (Meta Description):</label>
-              <textarea
-                rows={3}
-                value={siteDesc}
-                onChange={(e) => setSiteDesc(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
-              />
-            </div>
+          <div className="space-y-2">
+            <label className="text-xs text-slate-400 font-semibold">وصف الموقع (Meta Description):</label>
+            <textarea
+              rows={3}
+              value={siteDesc}
+              onChange={(e) => setSiteDesc(e.target.value)}
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
+            />
           </div>
         </div>
       )}
@@ -515,7 +522,7 @@ export default function AdminDashboard() {
         <div className="space-y-6">
           <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Megaphone className="w-4 h-4 text-red-500" /> شريط التنبيه العلوي (Notice Bar)
+              <Megaphone className="w-4 h-4 text-orange-400" /> شريط التنبيه العلوي (Notice Bar)
             </h3>
 
             <div className="space-y-2">
@@ -524,7 +531,7 @@ export default function AdminDashboard() {
                 type="text"
                 value={noticeText}
                 onChange={(e) => setNoticeText(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
               />
             </div>
 
@@ -533,7 +540,7 @@ export default function AdminDashboard() {
               <select
                 value={noticeColor}
                 onChange={(e) => setNoticeColor(e.target.value)}
-                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
+                className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
               >
                 <option value="red">أحمر (FTVision Style)</option>
                 <option value="amber">ذهبي تنبيهي</option>
@@ -544,7 +551,7 @@ export default function AdminDashboard() {
 
           <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Tv className="w-4 h-4 text-red-500" /> TMDB ID للعمل المميز فـ الهيرو الرئيسي
+              <Tv className="w-4 h-4 text-orange-400" /> TMDB ID للعمل المميز فـ الهيرو الرئيسي
             </h3>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
@@ -554,8 +561,7 @@ export default function AdminDashboard() {
                   type="text"
                   value={heroId}
                   onChange={(e) => setHeroId(e.target.value)}
-                  placeholder="مثال: 37854"
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
                 />
               </div>
 
@@ -564,7 +570,7 @@ export default function AdminDashboard() {
                 <select
                   value={heroType}
                   onChange={(e) => setHeroType(e.target.value)}
-                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
+                  className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
                 >
                   <option value="tv">أنمي / مسلسل (TV)</option>
                   <option value="movie">فيلم (Movie)</option>
@@ -581,28 +587,43 @@ export default function AdminDashboard() {
           <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex items-center justify-between">
             <div className="space-y-1">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <DollarSign className="w-4 h-4 text-emerald-400" /> تفعيل إعلانات Pop-under (Monetag / Adsterra)
+                <DollarSign className="w-4 h-4 text-emerald-400" /> إعلانات Pop-under
               </h3>
-              <p className="text-xs text-slate-400">تفعيل فتح تبويب جديد عند أول ضغطة للمستخدم.</p>
+              <p className="text-xs text-slate-400">تفعيل أو تعطيل نافذة Pop-under.</p>
             </div>
             <input
               type="checkbox"
               checked={popunderAds}
               onChange={(e) => setPopunderAds(e.target.checked)}
-              className="w-5 h-5 accent-red-600 rounded cursor-pointer"
+              className="w-5 h-5 accent-orange-500 rounded cursor-pointer"
+            />
+          </div>
+
+          <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex items-center justify-between">
+            <div className="space-y-1">
+              <h3 className="text-sm font-bold text-white flex items-center gap-2">
+                <DollarSign className="w-4 h-4 text-amber-400" /> إعلانات Banner
+              </h3>
+              <p className="text-xs text-slate-400">تفعيل أو تعطيل البانرات الإعلانية.</p>
+            </div>
+            <input
+              type="checkbox"
+              checked={bannerAds}
+              onChange={(e) => setBannerAds(e.target.checked)}
+              className="w-5 h-5 accent-orange-500 rounded cursor-pointer"
             />
           </div>
 
           <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
             <h3 className="text-sm font-bold text-white flex items-center gap-2">
-              <Code className="w-4 h-4 text-amber-400" /> Monetag Script Tag (Header/Popunder Code)
+              <Code className="w-4 h-4 text-amber-400" /> Monetag Script Tag
             </h3>
             <textarea
               rows={4}
               value={monetagTag}
               onChange={(e) => setMonetagTag(e.target.value)}
               placeholder="ضع كود Monetag Script هنا..."
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-300 focus:outline-none focus:border-red-500"
+              className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-300 focus:outline-none focus:border-orange-500"
             />
           </div>
         </div>
@@ -612,12 +633,12 @@ export default function AdminDashboard() {
       {activeTab === 'servers' && (
         <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <Sliders className="w-4 h-4 text-red-500" /> اختيار السيرفر الافتراضي للبث
+            <Sliders className="w-4 h-4 text-orange-400" /> اختيار السيرفر الافتراضي للبث
           </h3>
 
           <div className="space-y-3">
             {[
-              { id: '1', name: 'سيرفر 1 (VidSrc.to) - الأسرع للأجهزة والأكثر استقراراً' },
+              { id: '1', name: 'سيرفر 1 (VidSrc.to) - الأسرع والأكثر استقراراً' },
               { id: '2', name: 'سيرفر 2 (VidSrc.me) - سيرفر احتياطي عالي الجودة' },
               { id: '3', name: 'سيرفر 3 (2Embed) - يدعم ترجمات متعددة' },
             ].map((srv) => (
@@ -628,7 +649,7 @@ export default function AdminDashboard() {
                   value={srv.id}
                   checked={defaultServer === srv.id}
                   onChange={(e) => setDefaultServer(e.target.value)}
-                  className="accent-red-600 w-4 h-4"
+                  className="accent-orange-500 w-4 h-4"
                 />
                 <span className="text-xs font-bold text-slate-200">{srv.name}</span>
               </label>
@@ -645,13 +666,13 @@ export default function AdminDashboard() {
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث عن اسم عمل للحصول على TMDB ID..."
-              className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-red-500"
+              placeholder="Search movie or TV show (EN) to get TMDB ID..."
+              className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-orange-500"
             />
             <button
               type="submit"
               disabled={isSearching}
-              className="bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-6 py-3 rounded-xl transition flex items-center gap-2"
+              className="bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-xs px-6 py-3 rounded-xl transition flex items-center gap-2"
             >
               {isSearching ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
               <span>بحث</span>
@@ -659,28 +680,31 @@ export default function AdminDashboard() {
           </form>
 
           {searchResults.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto p-1 custom-scrollbar">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto p-1">
               {searchResults.map((item) => (
-                <div key={item.id} className="bg-slate-900 border border-slate-800 p-3 rounded-xl flex items-center justify-between">
-                  <div className="flex items-center gap-3">
+                <div key={`${item.media_type || 'item'}-${item.id}`} className="bg-slate-900 border border-slate-800 p-3 rounded-xl flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-3 min-w-0">
                     <img
                       src={item.poster_path ? `https://image.tmdb.org/t/p/w92${item.poster_path}` : 'https://via.placeholder.com/92x138'}
-                      alt={item.title || item.name}
-                      className="w-10 h-14 object-cover rounded-lg"
+                      alt={item.title || item.name || 'Poster'}
+                      className="w-10 h-14 object-cover rounded-lg shrink-0"
                     />
-                    <div>
-                      <h4 className="text-xs font-bold text-white">{item.title || item.name}</h4>
-                      <p className="text-[10px] text-slate-400">ID: <span className="text-red-400 font-mono font-bold">{item.id}</span> | النوع: {item.media_type}</p>
+                    <div className="min-w-0">
+                      <h4 className="text-xs font-bold text-white truncate">{item.title || item.name}</h4>
+                      <p className="text-[10px] text-slate-400">
+                        ID: <span className="text-orange-400 font-mono font-bold">{item.id}</span> | النوع: {item.media_type || 'movie'}
+                      </p>
                     </div>
                   </div>
 
                   <button
+                    type="button"
                     onClick={() => {
                       setHeroId(item.id.toString());
-                      setHeroType(item.media_type || 'movie');
+                      setHeroType(item.media_type === 'tv' ? 'tv' : 'movie');
                       setActiveTab('content');
                     }}
-                    className="text-[10px] bg-slate-800 hover:bg-red-600 hover:text-white text-slate-300 font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1"
+                    className="text-[10px] bg-slate-800 hover:bg-orange-500 hover:text-slate-950 text-slate-200 font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1 shrink-0"
                   >
                     <Eye className="w-3 h-3" /> اختيار كـ Hero
                   </button>
