@@ -41,6 +41,12 @@ const QUICK_CHECK_SERVERS = [
 
 export default function AdminDashboard() {
 const [authenticated, setAuthenticated] = useState(false);
+
+const [tmdbQuery, setTmdbQuery] = useState("");
+const [tmdbType, setTmdbType] = useState<"movie" | "tv">("movie");
+const [tmdbResults, setTmdbResults] = useState<Array<{ id: number; title?: string; name?: string; poster_path?: string; release_date?: string; first_air_date?: string }>>([]);
+const [tmdbLoading, setTmdbLoading] = useState(false);
+
 const [serverPingMap, setServerPingMap] = useState<Record<string, { ok: boolean; ms: number } | "checking">>({});
 
 const handleCheckServers = async () => {
@@ -910,6 +916,46 @@ return (
       )}
     </div>
   )}
+
+  <div className="mt-4 rounded-xl border border-slate-800 bg-slate-950/60 p-3 space-y-2">
+    <div className="text-xs font-semibold text-slate-200">TMDB Quick Import (/api/tmdb)</div>
+    <div className="flex gap-2">
+      <select value={tmdbType} onChange={(e) => setTmdbType(e.target.value === "tv" ? "tv" : "movie")} className="rounded bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-white">
+        <option value="movie">Movie</option>
+        <option value="tv">TV</option>
+      </select>
+      <input value={tmdbQuery} onChange={(e) => setTmdbQuery(e.target.value)} placeholder="Search TMDB or leave empty for trending..." className="flex-1 rounded bg-slate-900 border border-slate-700 px-2 py-1 text-xs text-white" />
+      <button type="button" onClick={handleTmdbSearch} className="rounded bg-emerald-600 px-3 py-1 text-xs font-medium text-white">
+        {tmdbLoading ? "..." : "Fetch"}
+      </button>
+    </div>
+    {tmdbResults.length > 0 && (
+      <div className="max-h-40 overflow-y-auto space-y-1 pt-1">
+        {tmdbResults.map((item) => {
+          const title = item.title || item.name || "Untitled";
+          const year = (item.release_date || item.first_air_date || "").slice(0, 4);
+          return (
+            <div key={item.id} className="flex items-center justify-between rounded bg-slate-900/90 px-2 py-1 text-xs text-slate-200">
+              <span className="truncate">{title} {year ? `(${year})` : ""} — #{item.id}</span>
+              <button
+                type="button"
+                onClick={() => {
+                  try {
+                    const existing = JSON.parse(localStorage.getItem("ftvision_tmdb_imported") || "[]");
+                    const next = [{ id: item.id, type: tmdbType, title, year, poster_path: item.poster_path || "" }, ...existing];
+                    localStorage.setItem("ftvision_tmdb_imported", JSON.stringify(next));
+                  } catch {}
+                }}
+                className="ml-2 rounded bg-sky-600 px-2 py-0.5 text-[11px] text-white"
+              >
+                Save
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    )}
+  </div>
 </div>
 );
 }
