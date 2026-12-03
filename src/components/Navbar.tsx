@@ -120,7 +120,7 @@ return (
             <Compass className="w-3.5 h-3.5 text-amber-400" />
             <span>استكشاف</span>
           </Link>
-          <Link href="/favorites" className="flex items-center gap-1.5 hover:text-rose-400 transition">
+          <Link href="/watchlist" className="flex items-center gap-1.5 hover:text-rose-400 transition">
             <Heart className="w-3.5 h-3.5 text-rose-400" />
             <span>المفضلة</span>
           </Link>
