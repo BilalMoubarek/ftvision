@@ -1,3 +1,14 @@
+
+function getImportedWatchMeta(id: string) {
+if (typeof window === "undefined") return null;
+try {
+const list = JSON.parse(localStorage.getItem("ftvision_tmdb_imported") || "[]");
+return Array.isArray(list) ? list.find((x: { id?: number | string }) => String(x?.id) === String(id)) || null : null;
+} catch {
+return null;
+}
+}
+
 import { tmdb } from '@/lib/tmdb';
 import WatchSection from '@/components/WatchSection';
 import WatchlistButton from '@/components/WatchlistButton';

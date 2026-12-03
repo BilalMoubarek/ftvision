@@ -1,3 +1,24 @@
+
+export type ImportedTmdbItem = {
+id: number;
+type: "movie" | "tv";
+title: string;
+year?: string;
+poster_path?: string;
+};
+
+export function loadImportedTmdb(filterType?: "movie" | "tv"): ImportedTmdbItem[] {
+if (typeof window === "undefined") return [];
+try {
+const raw = localStorage.getItem("ftvision_tmdb_imported") || "[]";
+const parsed = JSON.parse(raw);
+if (!Array.isArray(parsed)) return [];
+return parsed.filter((item) => item && item.id && (!filterType || item.type === filterType));
+} catch {
+return [];
+}
+}
+
 import { tmdb } from '@/lib/tmdb';
 import CatalogWithLoadMore from '@/components/CatalogWithLoadMore';
 import { Film } from 'lucide-react';

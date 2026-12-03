@@ -1,3 +1,24 @@
+
+export type ImportedTmdbItem = {
+id: number;
+type: "movie" | "tv";
+title: string;
+year?: string;
+poster_path?: string;
+};
+
+export function loadImportedTmdb(filterType?: "movie" | "tv"): ImportedTmdbItem[] {
+if (typeof window === "undefined") return [];
+try {
+const raw = localStorage.getItem("ftvision_tmdb_imported") || "[]";
+const parsed = JSON.parse(raw);
+if (!Array.isArray(parsed)) return [];
+return parsed.filter((item) => item && item.id && (!filterType || item.type === filterType));
+} catch {
+return [];
+}
+}
+
 import Link from 'next/link';
 import { Star, Play, LayoutGrid } from 'lucide-react';
 import { tmdb } from '@/lib/tmdb';
