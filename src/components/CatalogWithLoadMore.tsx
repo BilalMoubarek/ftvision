@@ -1,13 +1,14 @@
 'use client';
 
-import { useState, type ReactNode } from 'react';
+import { useState } from 'react';
 import LoadMoreButton from './LoadMoreButton';
+import MovieCard from './MovieCard';
 
 interface CatalogWithLoadMoreProps<T extends { id: number | string }> {
 initialItems: T[];
 totalPages: number;
+mediaType: 'movie' | 'tv';
 fetchPage: (nextPage: number) => Promise<T[]>;
-renderGrid: (items: T[]) => ReactNode;
 }
 
 function mergeUniqueById<T extends { id: number | string }>(prev: T[], next: T[]): T[] {
@@ -26,14 +27,18 @@ return merged;
 export default function CatalogWithLoadMore<T extends { id: number | string }>({
 initialItems,
 totalPages,
+mediaType,
 fetchPage,
-renderGrid,
 }: CatalogWithLoadMoreProps<T>) {
 const [items, setItems] = useState<T[]>(initialItems);
 
 return (
 <div>
-  {renderGrid(items)}
+  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
+    {items.map((item: any) => (
+      <MovieCard key={item.id} item={item} type={item.media_type || mediaType} />
+    ))}
+  </div>
   <LoadMoreButton
     initialPage={1}
     totalPages={totalPages}
