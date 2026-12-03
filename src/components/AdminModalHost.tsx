@@ -4,7 +4,7 @@ import { useState, useEffect } from 'react';
 import {
 Lock, Save, ShieldCheck, Megaphone, Tv, DollarSign,
 Server, LayoutDashboard, Search, RefreshCw, CheckCircle2,
-AlertCircle, Sliders, Eye, Palette, Globe, Code, MessageSquare, Trash2, Check
+AlertCircle, Sliders, Eye, Palette, Globe, Code, MessageSquare, Trash2, Check, LogOut
 } from 'lucide-react';
 import {
 CONTACT_STORAGE_KEY,
@@ -24,10 +24,13 @@ poster_path?: string | null;
 media_type?: string;
 }
 
+const ADMIN_PASS = 'bilal123';
+
 export default function AdminDashboard() {
 const [authenticated, setAuthenticated] = useState(false);
 const [passcode, setPasscode] = useState('');
-const [activeTab, setActiveTab] = useState<'stats' | 'branding' | 'content' | 'ads' | 'servers' | 'tmdb' | 'messages'>('stats');
+const [loginError, setLoginError] = useState('');
+const [activeTab, setActiveTab] = useState<'stats' | 'messages' | 'branding' | 'content' | 'ads' | 'servers' | 'tmdb'>('stats');
 const [savedSuccess, setSavedSuccess] = useState(false);
 const [contactSavedSuccess, setContactSavedSuccess] = useState(false);
 
@@ -55,15 +58,11 @@ const [isSearching, setIsSearching] = useState(false);
 const [apiStatus, setApiStatus] = useState<'testing' | 'online' | 'offline'>('testing');
 const [savedItemsCount, setSavedItemsCount] = useState(0);
 
-const ADMIN_PASS = 'bilal123';
-
 const loadMessages = () => {
 setVisitorMessages(getStoredVisitorMessages());
 };
 
 useEffect(() => {
-setAuthenticated(false);
-
 setSiteName(localStorage.getItem('ftvision_site_name') || 'FTVISION');
 setSiteDesc(localStorage.getItem('ftvision_site_desc') || 'منصة FTVision لمشاهدة أحدث الأنميات والأفلام بجودة عالية وسيرفرات سريعة.');
 setSiteFavicon(localStorage.getItem('ftvision_site_favicon') || '');
@@ -101,21 +100,27 @@ return () => {
 const checkApiConnection = async () => {
 setApiStatus('testing');
 try {
-  const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || '300114b116c2f9173cc2a6436f334808';
-  const res = await fetch(`https://api.themoviedb.org/3/ping?api_key=${apiKey}`);
-  if (res.ok || res.status === 404) setApiStatus('online');
+  const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY;
+  if (!apiKey) {
+    setApiStatus('offline');
+    return;
+  }
+  const res = await fetch(`https://api.themoviedb.org/3/configuration?api_key=${apiKey}`);
+  if (res.ok) setApiStatus('online');
   else setApiStatus('offline');
 } catch {
-  setApiStatus('online');
+  setApiStatus('offline');
 }
 };
 
 const handleLogin = (e: React.FormEvent) => {
 e.preventDefault();
-if (passcode === ADMIN_PASS) {
+if (passcode.trim() === ADMIN_PASS) {
   setAuthenticated(true);
+  setLoginError('');
+  setPasscode('');
 } else {
-  alert('رمز المرور غير صحيح!');
+  setLoginError('رمز المرور غير صحيح، حاول مرة أخرى.');
 }
 };
 
@@ -133,12 +138,12 @@ localStorage.setItem('ftvision_monetag_tag', monetagTag);
 localStorage.setItem('ftvision_default_server', defaultServer);
 localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(contactSettings));
 window.dispatchEvent(new Event('ftvision-contact-updated'));
+window.dispatchEvent(new Event('storage'));
 
 setSavedSuccess(true);
 setTimeout(() => {
   setSavedSuccess(false);
-  window.location.reload();
-}, 1200);
+}, 2500);
 };
 
 const saveContactSettings = (e: React.FormEvent) => {
@@ -168,7 +173,8 @@ e.preventDefault();
 if (!searchQuery.trim()) return;
 setIsSearching(true);
 try {
-  const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || '300114b116c2f9173cc2a6436f334808';
+  const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY;
+  if (!apiKey) return;
   const res = await fetch(
     `https://api.themoviedb.org/3/search/multi?api_key=${apiKey}&query=${encodeURIComponent(searchQuery)}&language=en-US`
   );
@@ -186,26 +192,34 @@ const unreadCount = visitorMessages.filter((m) => !m.read).length;
 if (!authenticated) {
 return (
   <div className="min-h-[65vh] flex items-center justify-center p-4" dir="rtl">
-    <form onSubmit={handleLogin} className="bg-slate-900 border border-slate-800 p-8 rounded-3xl max-w-sm w-full space-y-6 shadow-2xl">
+    <form onSubmit={handleLogin} className="bg-zinc-900 border border-zinc-800 p-8 rounded-3xl max-w-sm w-full space-y-6 shadow-2xl">
       <div className="text-center space-y-2">
-        <div className="w-14 h-14 bg-orange-500/10 text-orange-400 rounded-2xl flex items-center justify-center mx-auto border border-orange-500/20">
+        <div className="w-14 h-14 bg-red-600/15 text-red-500 rounded-2xl flex items-center justify-center mx-auto border border-red-600/30">
           <Lock className="w-7 h-7" />
         </div>
         <h1 className="text-2xl font-black text-white">لوحة تحكم FTVision</h1>
-        <p className="text-xs text-slate-400">أدخل رمز المرور للوصول لكافة الإعدادات</p>
+        <p className="text-xs text-zinc-400">أدخل رمز المرور للوصول إلى إعدادات المنصة</p>
       </div>
 
-      <input
-        type="password"
-        placeholder="Passcode..."
-        value={passcode}
-        onChange={(e) => setPasscode(e.target.value)}
-        className="w-full bg-slate-950 border border-slate-800 rounded-xl py-3 px-4 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-orange-500 transition"
-      />
+      <div className="space-y-2">
+        <input
+          type="password"
+          placeholder="رمز المرور..."
+          value={passcode}
+          onChange={(e) => {
+            setPasscode(e.target.value);
+            if (loginError) setLoginError('');
+          }}
+          className="w-full bg-zinc-950 border border-zinc-800 rounded-xl py-3 px-4 text-sm text-white placeholder-zinc-500 focus:outline-none focus:border-red-500 transition"
+        />
+        {loginError && (
+          <p className="text-xs text-red-400 font-semibold">{loginError}</p>
+        )}
+      </div>
 
       <button
         type="submit"
-        className="w-full bg-orange-500 hover:bg-orange-400 text-slate-950 font-black py-3 rounded-xl transition text-xs shadow-lg shadow-orange-500/25"
+        className="w-full bg-red-600 hover:bg-red-500 text-white font-black py-3 rounded-xl transition text-xs shadow-lg shadow-red-600/25 cursor-pointer"
       >
         دخول لوحة التحكم
       </button>
@@ -216,14 +230,14 @@ return (
 
 return (
 <div className="max-w-6xl mx-auto space-y-8 text-white" dir="rtl">
-  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-5">
+  <div className="flex flex-wrap items-center justify-between gap-4 border-b border-zinc-800 pb-5">
     <div className="flex items-center gap-3">
-      <div className="p-2.5 bg-orange-500/10 border border-orange-500/20 rounded-2xl text-orange-400">
+      <div className="p-2.5 bg-red-600/15 border border-red-600/30 rounded-2xl text-red-500">
         <ShieldCheck className="w-7 h-7" />
       </div>
       <div>
-        <h1 className="text-2xl font-black text-white">مركز التحكم الشامل (Admin Control)</h1>
-        <p className="text-xs text-slate-400">تخصيص اللوجو، الفافيكون، الإعلانات، الرسائل، والسيرفرات الحية</p>
+        <h1 className="text-2xl font-black text-white">مركز التحكم (FTVision Admin)</h1>
+        <p className="text-xs text-zinc-400">إدارة الهوية، المحتوى، الإعلانات، رسائل الزوار، والسيرفرات</p>
       </div>
     </div>
 
@@ -231,35 +245,36 @@ return (
       <button
         type="button"
         onClick={handleSaveAll}
-        className="bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-xs px-5 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-orange-500/25"
+        className="bg-red-600 hover:bg-red-500 text-white font-black text-xs px-5 py-2.5 rounded-xl transition flex items-center gap-2 shadow-lg shadow-red-600/25 cursor-pointer"
       >
-        <Save className="w-4 h-4" /> حفظ كافة التغييرات
+        <Save className="w-4 h-4" /> حفظ التغييرات
       </button>
       <button
         type="button"
         onClick={() => setAuthenticated(false)}
-        className="text-xs text-slate-400 hover:text-white bg-slate-900 border border-slate-800 px-3 py-2.5 rounded-xl transition"
+        className="text-xs text-zinc-300 hover:text-white bg-zinc-900 border border-zinc-800 px-3 py-2.5 rounded-xl transition flex items-center gap-1.5 cursor-pointer"
       >
-        خروج
+        <LogOut className="w-3.5 h-3.5" />
+        <span>خروج</span>
       </button>
     </div>
   </div>
 
   {savedSuccess && (
     <div className="bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-xs p-4 rounded-xl text-center font-bold flex items-center justify-center gap-2">
-      <CheckCircle2 className="w-4 h-4" /> تم حفظ الإعدادات وتحديث الموقع فوراً!
+      <CheckCircle2 className="w-4 h-4" /> تم حفظ الإعدادات وتطبيقها فوراً دون إعادة تحميل الصفحة.
     </div>
   )}
 
-  <div className="flex border-b border-slate-800 overflow-x-auto gap-2">
+  <div className="flex border-b border-zinc-800 overflow-x-auto gap-2">
     {[
       { id: 'stats', label: 'حالة النظام', icon: LayoutDashboard },
       { id: 'messages', label: 'رسائل الزوار', icon: MessageSquare, badge: unreadCount },
-      { id: 'branding', label: 'اللوجو والفافيكون', icon: Palette },
+      { id: 'servers', label: 'السيرفرات الافتراضية', icon: Server },
       { id: 'content', label: 'التنبيهات والهيرو', icon: Megaphone },
-      { id: 'ads', label: 'شبكات الإعلانات', icon: DollarSign },
-      { id: 'servers', label: 'أولوية السيرفرات', icon: Server },
-      { id: 'tmdb', label: 'مستكشف TMDB', icon: Search },
+      { id: 'branding', label: 'الهوية والفافيكون', icon: Palette },
+      { id: 'ads', label: 'الإعلانات', icon: DollarSign },
+      { id: 'tmdb', label: 'بحث TMDB', icon: Search },
     ].map((tab) => {
       const Icon = tab.icon;
       const active = activeTab === tab.id;
@@ -271,14 +286,14 @@ return (
             setActiveTab(tab.id as typeof activeTab);
             if (tab.id === 'messages') loadMessages();
           }}
-          className={`flex items-center gap-2 px-4 py-3 border-b-2 text-xs font-bold transition whitespace-nowrap ${
-            active ? 'border-orange-500 text-orange-400' : 'border-transparent text-slate-400 hover:text-slate-200'
+          className={`flex items-center gap-2 px-4 py-3 border-b-2 text-xs font-bold transition whitespace-nowrap cursor-pointer ${
+            active ? 'border-red-500 text-red-400' : 'border-transparent text-zinc-400 hover:text-zinc-200'
           }`}
         >
           <Icon className="w-4 h-4" />
           <span>{tab.label}</span>
           {typeof tab.badge === 'number' && tab.badge > 0 && (
-            <span className="bg-orange-500 text-slate-950 text-[10px] px-1.5 py-0.5 rounded-full font-black">
+            <span className="bg-red-600 text-white text-[10px] px-1.5 py-0.5 rounded-full font-black">
               {tab.badge}
             </span>
           )}
@@ -289,9 +304,9 @@ return (
 
   {activeTab === 'stats' && (
     <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-2">
+      <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-2">
         <div className="flex items-center justify-between">
-          <span className="text-xs font-bold text-slate-400">اتصال TMDB API</span>
+          <span className="text-xs font-bold text-zinc-400">اتصال TMDB API</span>
           {apiStatus === 'online' ? (
             <CheckCircle2 className="w-5 h-5 text-emerald-400" />
           ) : (
@@ -299,52 +314,81 @@ return (
           )}
         </div>
         <div className="text-xl font-black text-white">
-          {apiStatus === 'online' ? 'شغال بدون مشاكل' : 'جاري الفحص...'}
+          {apiStatus === 'online' ? 'متصل وجاهز' : apiStatus === 'testing' ? 'جاري الفحص...' : 'تحقق من المفتاح أو الشبكة'}
         </div>
         <button
           type="button"
           onClick={checkApiConnection}
-          className="text-[11px] text-orange-400 font-bold flex items-center gap-1 hover:underline pt-2"
+          className="text-[11px] text-red-400 font-bold flex items-center gap-1 hover:underline pt-2 cursor-pointer"
         >
           <RefreshCw className="w-3 h-3" /> إعادة الفحص
         </button>
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-2">
-        <span className="text-xs font-bold text-slate-400">رسائل الزوار الجديدة</span>
+      <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-2">
+        <span className="text-xs font-bold text-zinc-400">رسائل الزوار الجديدة</span>
         <div className="text-3xl font-black text-white">{unreadCount}</div>
-        <p className="text-[11px] text-slate-500">
+        <p className="text-[11px] text-zinc-500">
           إجمالي الرسائل: {visitorMessages.length} | المفضلة: {savedItemsCount}
         </p>
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-2">
-        <span className="text-xs font-bold text-slate-400">السيرفر الافتراضي</span>
-        <div className="text-2xl font-black text-orange-400">سيرفر {defaultServer}</div>
-        <p className="text-[11px] text-slate-500">VidSrc / 2Embed Provider</p>
+      <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-2">
+        <span className="text-xs font-bold text-zinc-400">السيرفر الافتراضي</span>
+        <div className="text-2xl font-black text-red-400">سيرفر {defaultServer}</div>
+        <p className="text-[11px] text-zinc-500">يُطبق على المشغل عند بدء الجلسة</p>
+      </div>
+    </div>
+  )}
+
+  {activeTab === 'servers' && (
+    <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-4">
+      <h3 className="text-sm font-bold text-white flex items-center gap-2">
+        <Sliders className="w-4 h-4 text-red-500" /> اختيار السيرفر الافتراضي للبث
+      </h3>
+
+      <div className="space-y-3">
+        {[
+          { id: '1', name: 'سيرفر 1 (VidSrc XYZ)' },
+          { id: '2', name: 'سيرفر 2 (VidSrc TO)' },
+          { id: '3', name: 'سيرفر 3 (AutoEmbed)' },
+          { id: '4', name: 'سيرفر 4 (VidSrc ME)' },
+        ].map((srv) => (
+          <label key={srv.id} className="flex items-center gap-3 bg-zinc-950 p-3 rounded-xl border border-zinc-800/80 cursor-pointer hover:border-zinc-700">
+            <input
+              type="radio"
+              name="defaultServer"
+              value={srv.id}
+              checked={defaultServer === srv.id}
+              onChange={(e) => setDefaultServer(e.target.value)}
+              className="accent-red-600 w-4 h-4"
+            />
+            <span className="text-xs font-bold text-zinc-200">{srv.name}</span>
+          </label>
+        ))}
       </div>
     </div>
   )}
 
   {activeTab === 'messages' && (
     <div className="space-y-6">
-      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+      <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
-            <MessageSquare className="w-4 h-4 text-orange-400" /> الرسائل والطلبات الواردة من الزوار
+            <MessageSquare className="w-4 h-4 text-red-500" /> الرسائل والإبلاغات الواردة
           </h3>
           <button
             type="button"
             onClick={loadMessages}
-            className="text-xs text-slate-300 hover:text-white flex items-center gap-1 bg-slate-800 px-3 py-1.5 rounded-lg"
+            className="text-xs text-zinc-300 hover:text-white flex items-center gap-1 bg-zinc-800 px-3 py-1.5 rounded-lg cursor-pointer"
           >
             <RefreshCw className="w-3.5 h-3.5" /> تحديث
           </button>
         </div>
 
         {visitorMessages.length === 0 ? (
-          <p className="text-xs text-slate-400 py-6 text-center">
-            لا توجد رسائل واردة حالياً. عندما يرسل زائر رسالة من زر التواصل، ستظهر هنا مباشرة.
+          <p className="text-xs text-zinc-400 py-6 text-center">
+            لا توجد رسائل واردة حالياً.
           </p>
         ) : (
           <div className="space-y-3">
@@ -353,29 +397,29 @@ return (
                 key={msg.id}
                 className={`p-4 rounded-xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3 ${
                   msg.read
-                    ? 'bg-slate-950/60 border-slate-800/70 opacity-75'
-                    : 'bg-slate-950 border-orange-500/30'
+                    ? 'bg-zinc-950/60 border-zinc-800/70 opacity-75'
+                    : 'bg-zinc-950 border-red-500/30'
                 }`}
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-orange-400">{msg.topic}</span>
+                    <span className="text-xs font-bold text-red-400">{msg.topic}</span>
                     {!msg.read && (
-                      <span className="text-[10px] bg-orange-500 text-slate-950 px-2 py-0.5 rounded-full font-black">
+                      <span className="text-[10px] bg-red-600 text-white px-2 py-0.5 rounded-full font-black">
                         جديد
                       </span>
                     )}
-                    <span className="text-[11px] text-slate-500">{msg.createdAt}</span>
-                    <span className="text-[11px] text-slate-500">• {msg.page}</span>
+                    <span className="text-[11px] text-zinc-500">{msg.createdAt}</span>
+                    <span className="text-[11px] text-zinc-500">• {msg.page}</span>
                   </div>
-                  <p className="text-xs text-slate-100 whitespace-pre-wrap">{msg.message}</p>
+                  <p className="text-xs text-zinc-100 whitespace-pre-wrap">{msg.message}</p>
                 </div>
 
                 <div className="flex items-center gap-2 shrink-0">
                   <button
                     type="button"
                     onClick={() => toggleReadMessage(msg.id)}
-                    className="text-xs bg-slate-800 hover:bg-slate-700 text-slate-200 px-3 py-1.5 rounded-lg flex items-center gap-1"
+                    className="text-xs bg-zinc-800 hover:bg-zinc-700 text-zinc-200 px-3 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer"
                   >
                     <Check className="w-3.5 h-3.5" />
                     {msg.read ? 'غير مقروء' : 'تمت القراءة'}
@@ -383,7 +427,7 @@ return (
                   <button
                     type="button"
                     onClick={() => deleteMessage(msg.id)}
-                    className="text-xs bg-red-950/70 hover:bg-red-900 text-red-300 px-3 py-1.5 rounded-lg flex items-center gap-1"
+                    className="text-xs bg-red-950/70 hover:bg-red-900 text-red-300 px-3 py-1.5 rounded-lg flex items-center gap-1 cursor-pointer"
                   >
                     <Trash2 className="w-3.5 h-3.5" /> حذف
                   </button>
@@ -396,11 +440,11 @@ return (
 
       <form
         onSubmit={saveContactSettings}
-        className="space-y-3 rounded-2xl border border-slate-800 bg-slate-900 p-6"
+        className="space-y-3 rounded-2xl border border-zinc-800 bg-zinc-900 p-6"
       >
         <div className="flex items-center justify-between">
           <span className="text-sm font-bold text-white">
-            إعدادات زر التواصل السريع مع الأدمن
+            إعدادات زر التواصل السريع
           </span>
           <input
             type="checkbox"
@@ -411,13 +455,13 @@ return (
                 showContactButton: e.target.checked,
               })
             }
-            className="h-4 w-4 accent-orange-500"
+            className="h-4 w-4 accent-red-600 cursor-pointer"
           />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <div>
-            <label className="mb-1 block text-xs text-slate-400">نص الزر</label>
+            <label className="mb-1 block text-xs text-zinc-400">نص الزر</label>
             <input
               type="text"
               value={contactSettings.contactLabel}
@@ -427,12 +471,12 @@ return (
                   contactLabel: e.target.value,
                 })
               }
-              className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2.5 text-xs text-white"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-xs text-white"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs text-slate-400">رابط مباشر اختياري (Contact URL)</label>
+            <label className="mb-1 block text-xs text-zinc-400">رابط مباشر اختياري (Contact URL)</label>
             <input
               type="text"
               value={contactSettings.contactUrl}
@@ -443,7 +487,7 @@ return (
                 })
               }
               placeholder="https://..."
-              className="w-full rounded-xl border border-slate-800 bg-slate-950 px-3 py-2.5 text-xs text-white"
+              className="w-full rounded-xl border border-zinc-800 bg-zinc-950 px-3 py-2.5 text-xs text-white"
             />
           </div>
         </div>
@@ -451,7 +495,7 @@ return (
         <div className="flex items-center gap-3">
           <button
             type="submit"
-            className="rounded-xl bg-orange-500 px-4 py-2.5 text-xs font-black text-slate-950 hover:bg-orange-400"
+            className="rounded-xl bg-red-600 px-4 py-2.5 text-xs font-black text-white hover:bg-red-500 cursor-pointer"
           >
             حفظ إعدادات الزر
           </button>
@@ -464,44 +508,44 @@ return (
   )}
 
   {activeTab === 'branding' && (
-    <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+    <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-4">
       <h3 className="text-sm font-bold text-white flex items-center gap-2">
-        <Globe className="w-4 h-4 text-orange-400" /> اسم المنصة والشعار (Logo Branding)
+        <Globe className="w-4 h-4 text-red-500" /> اسم المنصة والشعار
       </h3>
 
       <div className="space-y-2">
-        <label className="text-xs text-slate-400 font-semibold">اسم المنصة (Logo Text):</label>
+        <label className="text-xs text-zinc-400 font-semibold">اسم المنصة:</label>
         <input
           type="text"
           value={siteName}
           onChange={(e) => setSiteName(e.target.value)}
-          className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
+          className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
         />
       </div>
 
       <div className="space-y-2">
-        <label className="text-xs text-slate-400 font-semibold">رابط أيقونة المتصفح (Favicon URL):</label>
+        <label className="text-xs text-zinc-400 font-semibold">رابط الفافيكون (Favicon URL):</label>
         <div className="flex gap-2">
           <input
             type="text"
             value={siteFavicon}
             onChange={(e) => setSiteFavicon(e.target.value)}
-            placeholder="https://i.imgur.com/your-icon.png"
-            className="flex-1 bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
+            placeholder="https://..."
+            className="flex-1 bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
           />
           {siteFavicon && (
-            <img src={siteFavicon} alt="Favicon Preview" className="w-10 h-10 object-contain rounded-lg border border-slate-800 bg-black p-1" />
+            <img src={siteFavicon} alt="Favicon Preview" className="w-10 h-10 object-contain rounded-lg border border-zinc-800 bg-black p-1" />
           )}
         </div>
       </div>
 
       <div className="space-y-2">
-        <label className="text-xs text-slate-400 font-semibold">وصف الموقع (Meta Description):</label>
+        <label className="text-xs text-zinc-400 font-semibold">وصف الموقع (Meta Description):</label>
         <textarea
           rows={3}
           value={siteDesc}
           onChange={(e) => setSiteDesc(e.target.value)}
-          className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
+          className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
         />
       </div>
     </div>
@@ -509,57 +553,57 @@ return (
 
   {activeTab === 'content' && (
     <div className="space-y-6">
-      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+      <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-4">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
-          <Megaphone className="w-4 h-4 text-orange-400" /> شريط التنبيه العلوي (Notice Bar)
+          <Megaphone className="w-4 h-4 text-red-500" /> شريط التنبيه العلوي
         </h3>
 
         <div className="space-y-2">
-          <label className="text-xs text-slate-400 font-semibold">نص الإعلان العلوي:</label>
+          <label className="text-xs text-zinc-400 font-semibold">نص الإعلان العلوي:</label>
           <input
             type="text"
             value={noticeText}
             onChange={(e) => setNoticeText(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
+            className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
           />
         </div>
 
         <div className="space-y-2">
-          <label className="text-xs text-slate-400 font-semibold">لون الشريط:</label>
+          <label className="text-xs text-zinc-400 font-semibold">لون الشريط:</label>
           <select
             value={noticeColor}
             onChange={(e) => setNoticeColor(e.target.value)}
-            className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
+            className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
           >
-            <option value="red">أحمر (FTVision Style)</option>
-            <option value="amber">ذهبي تنبيهي</option>
-            <option value="slate">رمادي داكن</option>
+            <option value="red">أحمر (FTVision)</option>
+            <option value="amber">ذهبي</option>
+            <option value="slate">داكن</option>
           </select>
         </div>
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+      <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-4">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
-          <Tv className="w-4 h-4 text-orange-400" /> TMDB ID للعمل المميز فـ الهيرو الرئيسي
+          <Tv className="w-4 h-4 text-red-500" /> TMDB ID للعمل المميز في الهيرو
         </h3>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div className="space-y-2">
-            <label className="text-xs text-slate-400 font-semibold">TMDB ID:</label>
+            <label className="text-xs text-zinc-400 font-semibold">TMDB ID:</label>
             <input
               type="text"
               value={heroId}
               onChange={(e) => setHeroId(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
+              className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
             />
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs text-slate-400 font-semibold">نوع العمل:</label>
+            <label className="text-xs text-zinc-400 font-semibold">نوع العمل:</label>
             <select
               value={heroType}
               onChange={(e) => setHeroType(e.target.value)}
-              className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-orange-500"
+              className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
             >
               <option value="tv">أنمي / مسلسل (TV)</option>
               <option value="movie">فيلم (Movie)</option>
@@ -572,37 +616,37 @@ return (
 
   {activeTab === 'ads' && (
     <div className="space-y-6">
-      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex items-center justify-between">
+      <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl flex items-center justify-between">
         <div className="space-y-1">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
             <DollarSign className="w-4 h-4 text-emerald-400" /> إعلانات Pop-under
           </h3>
-          <p className="text-xs text-slate-400">تفعيل أو تعطيل نافذة Pop-under.</p>
+          <p className="text-xs text-zinc-400">تفعيل أو تعطيل نافذة Pop-under.</p>
         </div>
         <input
           type="checkbox"
           checked={popunderAds}
           onChange={(e) => setPopunderAds(e.target.checked)}
-          className="w-5 h-5 accent-orange-500 rounded cursor-pointer"
+          className="w-5 h-5 accent-red-600 rounded cursor-pointer"
         />
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl flex items-center justify-between">
+      <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl flex items-center justify-between">
         <div className="space-y-1">
           <h3 className="text-sm font-bold text-white flex items-center gap-2">
             <DollarSign className="w-4 h-4 text-amber-400" /> إعلانات Banner
           </h3>
-          <p className="text-xs text-slate-400">تفعيل أو تعطيل البانرات الإعلانية.</p>
+          <p className="text-xs text-zinc-400">تفعيل أو تعطيل البانرات الإعلانية.</p>
         </div>
         <input
           type="checkbox"
           checked={bannerAds}
           onChange={(e) => setBannerAds(e.target.checked)}
-          className="w-5 h-5 accent-orange-500 rounded cursor-pointer"
+          className="w-5 h-5 accent-red-600 rounded cursor-pointer"
         />
       </div>
 
-      <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
+      <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-4">
         <h3 className="text-sm font-bold text-white flex items-center gap-2">
           <Code className="w-4 h-4 text-amber-400" /> Monetag Script Tag
         </h3>
@@ -611,36 +655,8 @@ return (
           value={monetagTag}
           onChange={(e) => setMonetagTag(e.target.value)}
           placeholder="ضع كود Monetag Script هنا..."
-          className="w-full bg-slate-950 border border-slate-800 rounded-xl p-3 text-xs font-mono text-slate-300 focus:outline-none focus:border-orange-500"
+          className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs font-mono text-zinc-300 focus:outline-none focus:border-red-500"
         />
-      </div>
-    </div>
-  )}
-
-  {activeTab === 'servers' && (
-    <div className="bg-slate-900 border border-slate-800 p-6 rounded-2xl space-y-4">
-      <h3 className="text-sm font-bold text-white flex items-center gap-2">
-        <Sliders className="w-4 h-4 text-orange-400" /> اختيار السيرفر الافتراضي للبث
-      </h3>
-
-      <div className="space-y-3">
-        {[
-          { id: '1', name: 'سيرفر 1 (VidSrc.to) - الأسرع والأكثر استقراراً' },
-          { id: '2', name: 'سيرفر 2 (VidSrc.me) - سيرفر احتياطي عالي الجودة' },
-          { id: '3', name: 'سيرفر 3 (2Embed) - يدعم ترجمات متعددة' },
-        ].map((srv) => (
-          <label key={srv.id} className="flex items-center gap-3 bg-slate-950 p-3 rounded-xl border border-slate-800/80 cursor-pointer hover:border-slate-700">
-            <input
-              type="radio"
-              name="defaultServer"
-              value={srv.id}
-              checked={defaultServer === srv.id}
-              onChange={(e) => setDefaultServer(e.target.value)}
-              className="accent-orange-500 w-4 h-4"
-            />
-            <span className="text-xs font-bold text-slate-200">{srv.name}</span>
-          </label>
-        ))}
       </div>
     </div>
   )}
@@ -653,12 +669,12 @@ return (
           value={searchQuery}
           onChange={(e) => setSearchQuery(e.target.value)}
           placeholder="Search movie or TV show (EN) to get TMDB ID..."
-          className="flex-1 bg-slate-900 border border-slate-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-orange-500"
+          className="flex-1 bg-zinc-900 border border-zinc-800 rounded-xl px-4 py-3 text-xs text-white focus:outline-none focus:border-red-500"
         />
         <button
           type="submit"
           disabled={isSearching}
-          className="bg-orange-500 hover:bg-orange-400 text-slate-950 font-black text-xs px-6 py-3 rounded-xl transition flex items-center gap-2"
+          className="bg-red-600 hover:bg-red-500 text-white font-black text-xs px-6 py-3 rounded-xl transition flex items-center gap-2 cursor-pointer"
         >
           {isSearching ? <RefreshCw className="w-4 h-4 animate-spin" /> : <Search className="w-4 h-4" />}
           <span>بحث</span>
@@ -668,17 +684,17 @@ return (
       {searchResults.length > 0 && (
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3 max-h-96 overflow-y-auto p-1">
           {searchResults.map((item) => (
-            <div key={`${item.media_type || 'item'}-${item.id}`} className="bg-slate-900 border border-slate-800 p-3 rounded-xl flex items-center justify-between gap-2">
+            <div key={`${item.media_type || 'item'}-${item.id}`} className="bg-zinc-900 border border-zinc-800 p-3 rounded-xl flex items-center justify-between gap-2">
               <div className="flex items-center gap-3 min-w-0">
                 <img
-                      src={item.poster_path ? `https://image.tmdb.org/t/p/w92${item.poster_path}` : 'https://via.placeholder.com/92x138'}
+                  src={item.poster_path ? `https://image.tmdb.org/t/p/w92${item.poster_path}` : 'https://via.placeholder.com/92x138'}
                   alt={item.title || item.name || 'Poster'}
                   className="w-10 h-14 object-cover rounded-lg shrink-0"
                 />
                 <div className="min-w-0">
                   <h4 className="text-xs font-bold text-white truncate">{item.title || item.name}</h4>
-                  <p className="text-[10px] text-slate-400">
-                    ID: <span className="text-orange-400 font-mono font-bold">{item.id}</span> | النوع: {item.media_type || 'movie'}
+                  <p className="text-[10px] text-zinc-400">
+                    ID: <span className="text-red-400 font-mono font-bold">{item.id}</span> | النوع: {item.media_type || 'movie'}
                   </p>
                 </div>
               </div>
@@ -690,7 +706,7 @@ return (
                   setHeroType(item.media_type === 'tv' ? 'tv' : 'movie');
                   setActiveTab('content');
                 }}
-                className="text-[10px] bg-slate-800 hover:bg-orange-500 hover:text-slate-950 text-slate-200 font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1 shrink-0"
+                className="text-[10px] bg-zinc-800 hover:bg-red-600 hover:text-white text-zinc-200 font-bold px-3 py-1.5 rounded-lg transition flex items-center gap-1 shrink-0 cursor-pointer"
               >
                 <Eye className="w-3 h-3" /> اختيار كـ Hero
               </button>
