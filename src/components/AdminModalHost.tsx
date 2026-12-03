@@ -1,5 +1,11 @@
 'use client';
 
+
+
+
+
+
+
 import { useState, useEffect } from 'react';
 import {
 Lock, Save, ShieldCheck, Megaphone, Tv, DollarSign,
@@ -26,8 +32,47 @@ media_type?: string;
 
 const ADMIN_PASS = 'bilal123';
 
+const QUICK_CHECK_SERVERS = [
+{ id: "1", name: "سيرفر 1 (VidSrc XYZ)", url: "https://vidsrc.xyz" },
+{ id: "2", name: "سيرفر 2 (VidSrc TO)", url: "https://vidsrc.to" },
+{ id: "3", name: "سيرفر 3 (AutoEmbed)", url: "https://player.autoembed.cc" },
+{ id: "4", name: "سيرفر 4 (VidSrc ME)", url: "https://vidsrc.me" },
+];
+
 export default function AdminDashboard() {
 const [authenticated, setAuthenticated] = useState(false);
+const [serverPingMap, setServerPingMap] = useState<Record<string, { ok: boolean; ms: number } | "checking">>({});
+
+const handleCheckServers = async () => {
+const nextChecking: Record<string, { ok: boolean; ms: number } | "checking"> = {};
+QUICK_CHECK_SERVERS.forEach((srv) => {
+nextChecking[srv.id] = "checking";
+});
+setServerPingMap(nextChecking);
+
+await Promise.all(
+QUICK_CHECK_SERVERS.map(async (srv) => {
+  const start = performance.now();
+  const ctrl = new AbortController();
+  const tid = setTimeout(() => ctrl.abort(), 4500);
+  try {
+    await fetch(srv.url, { mode: "no-cors", cache: "no-store", signal: ctrl.signal });
+    clearTimeout(tid);
+    setServerPingMap((prev) => ({
+      ...prev,
+      [srv.id]: { ok: true, ms: Math.round(performance.now() - start) },
+    }));
+  } catch {
+    clearTimeout(tid);
+    setServerPingMap((prev) => ({
+      ...prev,
+      [srv.id]: { ok: false, ms: Math.round(performance.now() - start) },
+    }));
+  }
+})
+);
+};
+
 const [passcode, setPasscode] = useState('');
 const [loginError, setLoginError] = useState('');
 const [activeTab, setActiveTab] = useState<'stats' | 'messages' | 'servers' | 'sections' | 'content' | 'branding' | 'ads' | 'tmdb'>('stats');
@@ -81,6 +126,7 @@ setBannerAds(localStorage.getItem('ftvision_ads_banner') === 'true');
 setMonetagTag(localStorage.getItem('ftvision_monetag_tag') || '');
 
 setDefaultServer(localStorage.getItem('ftvision_default_server') || '1');
+
 setFallbackTimeout(localStorage.getItem('ftvision_fallback_timeout') || '9');
 
 setShowMoviesSection(localStorage.getItem('ftvision_show_movies') !== 'false');
@@ -147,6 +193,8 @@ localStorage.setItem('ftvision_ads_popunder', popunderAds.toString());
 localStorage.setItem('ftvision_ads_banner', bannerAds.toString());
 localStorage.setItem('ftvision_monetag_tag', monetagTag);
 localStorage.setItem('ftvision_default_server', defaultServer);
+
+
 localStorage.setItem('ftvision_fallback_timeout', fallbackTimeout);
 
 localStorage.setItem('ftvision_show_movies', showMoviesSection.toString());
@@ -344,6 +392,8 @@ return (
     ].map((tab) => {
       const Icon = tab.icon;
       const active = activeTab === tab.id;
+
+
       return (
         <button
           key={tab.id}
@@ -836,6 +886,24 @@ return (
               >
                 <Eye className="w-3 h-3" /> اختيار كـ Hero
               </button>
+            <div className="space-y-2 pt-2">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-bold text-slate-300">اختبار سريع للسيرفرات</span>
+                <button type="button" onClick={handleCheckServers} className="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">فحص السيرفرات</button>
+              </div>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                {QUICK_CHECK_SERVERS.map((srv) => {
+                  const st = serverPingMap[srv.id];
+                  return (
+                    <div key={srv.id} className="flex items-center justify-between bg-slate-900/80 border border-slate-800 rounded-xl px-3 py-2 text-xs">
+                      <span className="text-slate-200 font-bold">{srv.name}</span>
+                      <span className={st === "checking" ? "text-amber-400" : st?.ok ? "text-emerald-400" : st ? "text-rose-400" : "text-slate-500"}>{st === "checking" ? "جاري الفحص..." : st?.ok ? `متصل · ${st.ms}ms` : st ? `بطيء/تعذر · ${st.ms}ms` : "غير مفحوص"}</span>
+                    </div>
+                  );
+                })}
+              </div>
+            </div>
+
             </div>
           ))}
         </div>

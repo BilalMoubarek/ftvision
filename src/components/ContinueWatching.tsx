@@ -114,9 +114,9 @@ export default function ContinueWatching() {
                   </div>
                 )}
 
-                {(item.season !== undefined || item.episode !== undefined) && (
+                {item.type === "tv" && (
                   <span className="absolute top-2 left-2 z-10 bg-orange-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-md">
-                    م{item.season || 1} : ح{item.episode || 1}
+                    S{String(item.season || 1).padStart(2, "0")}E{String(item.episode || 1).padStart(2, "0")}
                   </span>
                 )}
 
