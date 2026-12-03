@@ -80,12 +80,12 @@ return (
     <div className="max-w-[1520px] mx-auto px-4 py-3 flex items-center justify-between gap-4">
       <div className="flex items-center gap-5 min-w-0">
         <Link href="/" onClick={() => setQuery('')} className="flex items-center gap-2.5 shrink-0 group">
-          <span className="w-10 h-10 rounded-xl bg-gradient-to-tr from-orange-600 via-orange-500 to-amber-400 text-slate-950 font-black text-xl flex items-center justify-center shadow-lg shadow-orange-500/25 group-hover:scale-105 transition">
+          <span className="w-10 h-10 rounded-xl bg-gradient-to-tr from-rose-600 via-rose-600 to-amber-400 text-slate-950 font-black text-xl flex items-center justify-center shadow-lg shadow-rose-600/25 group-hover:scale-105 transition">
             F
           </span>
           <span className="flex flex-col leading-none">
             <span className="text-white font-black text-base tracking-wide">FTVISION</span>
-            <span className="text-[10px] font-bold text-orange-400 tracking-widest mt-0.5">STREAM HUB</span>
+            <span className="text-[10px] font-bold text-amber-400 tracking-widest mt-0.5">STREAM HUB</span>
           </span>
         </Link>
 
@@ -94,30 +94,30 @@ return (
             href="/"
             onClick={() => setQuery('')}
             className={`flex items-center gap-1.5 transition ${
-              pathname === '/' ? 'text-orange-400' : 'hover:text-orange-400'
+              pathname === '/' ? 'text-amber-400' : 'hover:text-amber-400'
             }`}
           >
             <Home className="w-3.5 h-3.5" />
             <span>الرئيسية</span>
           </Link>
-          <Link href="/anime" className="flex items-center gap-1.5 hover:text-orange-400 transition">
+          <Link href="/anime" className="flex items-center gap-1.5 hover:text-amber-400 transition">
             <Sparkles className="w-3.5 h-3.5 text-amber-400" />
             <span>الأنمي</span>
           </Link>
-          <Link href="/movies" className="flex items-center gap-1.5 hover:text-orange-400 transition">
+          <Link href="/movies" className="flex items-center gap-1.5 hover:text-amber-400 transition">
             <Film className="w-3.5 h-3.5 text-sky-400" />
             <span>الأفلام</span>
           </Link>
-          <Link href="/browse?type=tv" className="flex items-center gap-1.5 hover:text-orange-400 transition">
+          <Link href="/browse?type=tv" className="flex items-center gap-1.5 hover:text-amber-400 transition">
             <Tv className="w-3.5 h-3.5 text-violet-400" />
             <span>المسلسلات</span>
           </Link>
-          <Link href="/browse" className="flex items-center gap-1.5 hover:text-orange-400 transition">
+          <Link href="/browse" className="flex items-center gap-1.5 hover:text-amber-400 transition">
             <LayoutGrid className="w-3.5 h-3.5 text-emerald-400" />
             <span>التصنيفات</span>
           </Link>
-          <Link href="/search" className="flex items-center gap-1.5 hover:text-orange-400 transition">
-            <Compass className="w-3.5 h-3.5 text-orange-400" />
+          <Link href="/search" className="flex items-center gap-1.5 hover:text-amber-400 transition">
+            <Compass className="w-3.5 h-3.5 text-amber-400" />
             <span>استكشاف</span>
           </Link>
           <Link href="/favorites" className="flex items-center gap-1.5 hover:text-rose-400 transition">
@@ -128,8 +128,8 @@ return (
       </div>
 
       <form onSubmit={handleSubmit} className="flex-1 max-w-lg">
-        <div className="relative flex items-center rounded-2xl bg-[#0f1624]/95 border border-slate-800/90 focus-within:border-orange-500/80 focus-within:ring-2 focus-within:ring-orange-500/20 focus-within:shadow-lg focus-within:shadow-orange-500/10 transition-all duration-200 px-3.5 py-2">
-          <Search className="w-4 h-4 text-orange-400/90 shrink-0 ml-3 pointer-events-none" />
+        <div className="relative flex items-center rounded-2xl bg-[#0f1624]/95 border border-slate-800/90 focus-within:border-rose-600/80 focus-within:ring-2 focus-within:ring-rose-600/20 focus-within:shadow-lg focus-within:shadow-rose-600/10 transition-all duration-200 px-3.5 py-2">
+          <Search className="w-4 h-4 text-amber-400/90 shrink-0 ml-3 pointer-events-none" />
           <input
             type="text"
             value={query}
@@ -149,7 +149,7 @@ return (
           )}
           <button
             type="submit"
-            className="mr-2 px-3 py-1 rounded-xl bg-orange-500/15 hover:bg-orange-500 text-orange-300 hover:text-slate-950 text-[11px] font-black transition shrink-0"
+            className="mr-2 px-3 py-1 rounded-xl bg-rose-600/15 hover:bg-rose-600 text-amber-300 hover:text-slate-950 text-[11px] font-black transition shrink-0"
           >
             بحث
           </button>

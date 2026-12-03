@@ -11,7 +11,7 @@ return (
     <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-4 border-b border-slate-800/70 pb-6">
       <div className="space-y-1.5">
         <div className="flex items-center gap-2">
-          <span className="w-7 h-7 rounded-lg bg-gradient-to-tr from-orange-600 to-amber-400 text-slate-950 font-black text-sm flex items-center justify-center">
+          <span className="w-7 h-7 rounded-lg bg-gradient-to-tr from-rose-600 to-amber-400 text-slate-950 font-black text-sm flex items-center justify-center">
             F
           </span>
           <span className="text-white font-black tracking-wide text-base">FTVISION</span>
@@ -46,19 +46,19 @@ return (
 
     <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pt-1">
       <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
-        <Link href="/terms" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-orange-500/60 hover:text-orange-400 transition">
-          <FileText className="w-3.5 h-3.5 text-orange-400" />
+        <Link href="/terms" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-rose-600/60 hover:text-amber-400 transition">
+          <FileText className="w-3.5 h-3.5 text-amber-400" />
           <span>الشروط والأحكام</span>
         </Link>
-        <Link href="/privacy" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-orange-500/60 hover:text-orange-400 transition">
+        <Link href="/privacy" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-rose-600/60 hover:text-amber-400 transition">
           <Shield className="w-3.5 h-3.5 text-emerald-400" />
           <span>سياسة الخصوصية</span>
         </Link>
-        <Link href="/cookies" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-orange-500/60 hover:text-orange-400 transition">
+        <Link href="/cookies" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-rose-600/60 hover:text-amber-400 transition">
           <Cookie className="w-3.5 h-3.5 text-amber-400" />
           <span>ملفات تعريف الارتباط</span>
         </Link>
-        <Link href="/dmca" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-orange-500/60 hover:text-orange-400 transition">
+        <Link href="/dmca" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-rose-600/60 hover:text-amber-400 transition">
           <Scale className="w-3.5 h-3.5 text-sky-400" />
           <span>إخلاء المسؤولية و DMCA</span>
         </Link>
