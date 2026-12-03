@@ -174,8 +174,7 @@ return (
       className="w-full h-full border-0"
       allowFullScreen
           scrolling="no"
-          sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
-      onLoad={() => {
+onLoad={() => {
         setIframeLoaded(true);
         clearFallbackTimer();
       }}
