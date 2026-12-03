@@ -32,7 +32,7 @@ return (
           <span>Telegram</span>
         </a>
         <a
-          href="https://instagram.com"
+          href="https://www.instagram.com/mr.s.py_/"
           target="_blank"
           rel="noopener noreferrer"
           className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-pink-500/10 border border-pink-500/30 text-pink-400 hover:bg-pink-500 hover:text-slate-950 transition"
@@ -40,33 +40,38 @@ return (
           <Camera className="w-3.5 h-3.5" />
           <span>Instagram</span>
         </a>
-        <Link href="/terms" className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-orange-500/60 hover:text-orange-400 transition">
-          <FileText className="w-3.5 h-3.5 text-orange-400" />
-          <span>الشروط والأحكام</span>
-        </Link>
-        <Link href="/privacy" className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-orange-500/60 hover:text-orange-400 transition">
-          <Shield className="w-3.5 h-3.5 text-emerald-400" />
-          <span>سياسة الخصوصية</span>
-        </Link>
-        <Link href="/cookies" className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-orange-500/60 hover:text-orange-400 transition">
-          <Cookie className="w-3.5 h-3.5 text-amber-400" />
-          <span>ملفات تعريف الارتباط</span>
-        </Link>
-        <Link href="/dmca" className="flex items-center gap-1.5 px-3 py-2 rounded-xl bg-slate-900 border border-slate-800 hover:border-orange-500/60 hover:text-orange-400 transition">
-          <Scale className="w-3.5 h-3.5 text-sky-400" />
-          <span>إخلاء المسؤولية و DMCA</span>
-        </Link>
         <AdminContactButton />
       </div>
     </div>
 
-    <div className="flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-400">
-      <p>
-        © {new Date().getFullYear()} <span className="text-white font-bold">FTVision</span> — جميع الحقوق محفوظة للمنصة.
-      </p>
-      <p className="text-[11px] text-slate-500">
-        باستخدامك للمنصة فإنك توافق على البنود القانونية وسياسة الاستخدام المعلنة.
-      </p>
+    <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pt-1">
+      <div className="flex flex-wrap items-center gap-2 text-xs font-bold">
+        <Link href="/terms" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-orange-500/60 hover:text-orange-400 transition">
+          <FileText className="w-3.5 h-3.5 text-orange-400" />
+          <span>الشروط والأحكام</span>
+        </Link>
+        <Link href="/privacy" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-orange-500/60 hover:text-orange-400 transition">
+          <Shield className="w-3.5 h-3.5 text-emerald-400" />
+          <span>سياسة الخصوصية</span>
+        </Link>
+        <Link href="/cookies" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-orange-500/60 hover:text-orange-400 transition">
+          <Cookie className="w-3.5 h-3.5 text-amber-400" />
+          <span>ملفات تعريف الارتباط</span>
+        </Link>
+        <Link href="/dmca" className="flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800 hover:border-orange-500/60 hover:text-orange-400 transition">
+          <Scale className="w-3.5 h-3.5 text-sky-400" />
+          <span>إخلاء المسؤولية و DMCA</span>
+        </Link>
+      </div>
+
+      <div className="text-xs text-slate-400 text-right md:text-left space-y-0.5">
+        <p>
+          © {new Date().getFullYear()} <span className="text-white font-bold">FTVision</span> — جميع الحقوق محفوظة للمنصة.
+        </p>
+        <p className="text-[11px] text-slate-500">
+          باستخدامك للمنصة فإنك توافق على البنود القانونية وسياسة الاستخدام المعلنة.
+        </p>
+      </div>
     </div>
   </div>
 </footer>
