@@ -21,7 +21,7 @@ setQuery(pathname === '/search' ? (searchParams.get('q') ?? '') : '');
 
 useEffect(() => {
 const onKeyDown = (e: KeyboardEvent) => {
-  if ((e.ctrlKey || e.metaKey) && e.shiftKey && e.key.toLowerCase() === 'x') {
+  if ((e.ctrlKey || e.metaKey) && e.code === 'KeyK') {
     e.preventDefault();
     setAdminOpen((prev) => !prev);
   } else if (e.key === 'Escape') {
