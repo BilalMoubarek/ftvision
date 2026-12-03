@@ -19,7 +19,8 @@ interface PageProps {
 // توليد بطاقة المعاينة التلقائية للشبكات الاجتماعية (Social Sharing)
 export async function generateMetadata({ params }: PageProps): Promise<Metadata> {
   const { type, id } = await params;
-  const details = await tmdb.getDetails(type, id);
+  const mediaType: 'movie' | 'tv' = type === 'tv' ? 'tv' : 'movie';
+  const details = await tmdb.getDetails(mediaType, id);
 
   if (!details) {
     return { title: 'FTVision - مشاهدة أونلاين' };
@@ -50,7 +51,8 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
 
 export default async function WatchPage({ params }: PageProps) {
   const { type, id } = await params;
-  const details = await tmdb.getDetails(type, id);
+  const mediaType: 'movie' | 'tv' = type === 'tv' ? 'tv' : 'movie';
+  const details = await tmdb.getDetails(mediaType, id);
 
   if (!details) {
     notFound();
@@ -84,8 +86,8 @@ export default async function WatchPage({ params }: PageProps) {
 
             <div className="flex flex-wrap items-center gap-2">
               <TrailerModal videos={details.videos?.results} />
-              <ShareModal title={title} />
-              <WatchlistButton item={{ id, type, title, poster_path: details.poster_path, vote_average: details.vote_average }} />
+              <ShareModal title={title || "FTVision"} />
+              <WatchlistButton item={{ id, mediaType, title, poster_path: details.poster_path, vote_average: details.vote_average }} />
             </div>
           </div>
 

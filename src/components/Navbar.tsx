@@ -1,126 +1,153 @@
-"use client";
+'use client';
 
-import Link from "next/link";
-import { useState } from "react";
-import { Film, Tv, Heart, Grid, Menu, X, Search } from "lucide-react";
-import { useRouter } from "next/navigation";
+import { Suspense, useEffect, useState } from 'react';
+import Link from 'next/link';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
+import { Search, Home, Sparkles, Film, Tv, LayoutGrid, Compass, Heart, X } from 'lucide-react';
 
-export default function Navbar() {
-  const [isOpen, setIsOpen] = useState(false);
-  const [searchQuery, setSearchQuery] = useState("");
-  const router = useRouter();
+function NavbarContent() {
+const pathname = usePathname();
+const searchParams = useSearchParams();
+const router = useRouter();
 
-  const handleSearch = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (searchQuery.trim()) {
-      router.push(`/search?q=${encodeURIComponent(searchQuery.trim())}`);
-    }
-  };
+const urlQuery = pathname === '/search' ? (searchParams.get('q') ?? '') : '';
+const [query, setQuery] = useState(urlQuery);
 
-  return (
-    <header className="sticky top-0 z-40 w-full border-b border-slate-800/80 bg-slate-950/80 backdrop-blur-xl">
-      <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
-        
-        {/* Brand Group - LTR Layout: Logo on the FAR RIGHT, Text on the left */}
-        <Link href="/" className="flex items-center gap-3.5 group shrink-0" dir="ltr">
-          {/* Professional Cinema Orange F Logo Box with Subtle Pulse Glow */}
-          <div className="relative w-12 h-12 rounded-2xl bg-gradient-to-tr from-orange-600 via-orange-500 to-amber-400 flex items-center justify-center font-black text-white text-2xl shadow-xl shadow-orange-600/40 ring-2 ring-orange-500/30 group-hover:scale-105 transition duration-300 shrink-0">
-            {/* Subtle Professional Online Glow Aura */}
-            <span className="absolute inset-0 rounded-2xl bg-orange-500/20 animate-ping pointer-events-none opacity-40" />
-            <span className="relative z-10 tracking-tighter">F</span>
-          </div>
+useEffect(() => {
+setQuery(pathname === '/search' ? (searchParams.get('q') ?? '') : '');
+}, [pathname, searchParams]);
 
-          {/* Clean Professional Title */}
-          <div className="flex flex-col text-left">
-            <span className="text-xl font-black tracking-wider text-white group-hover:text-orange-400 transition leading-none">
-              FTVISION
-            </span>
-            <span className="text-[10px] font-bold text-orange-400/90 tracking-widest mt-1">
-              STREAM HUB
-            </span>
-          </div>
-        </Link>
+useEffect(() => {
+if (pathname !== '/search') return;
+const trimmed = query.trim();
+const currentQ = (searchParams.get('q') ?? '').trim();
+if (trimmed === currentQ) return;
 
-        {/* Search Bar */}
-        <div className="flex-1 max-w-sm hidden sm:block">
-          <form onSubmit={handleSearch} className="relative flex items-center">
-            <Search className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث عن أنمي أو فيلم..."
-              className="w-full bg-slate-900/90 text-sm text-white placeholder-slate-400 border border-slate-800 focus:border-orange-500 rounded-xl pr-9 pl-4 py-2 outline-none transition"
-            />
-          </form>
-        </div>
+const timer = setTimeout(() => {
+  if (!trimmed) {
+    router.replace('/search');
+  } else {
+    router.replace(`/search?q=${encodeURIComponent(trimmed)}`);
+  }
+}, 300);
 
-        {/* Nav Links */}
-        <nav className="hidden md:flex items-center gap-1 text-xs font-bold">
-          <Link href="/" className="px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900 transition">
-            الرئيسية
-          </Link>
-          <Link href="/anime" className="px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900 transition flex items-center gap-1">
-            <Tv className="w-3.5 h-3.5 text-orange-500" /> الأنمي
-          </Link>
-          <Link href="/movies" className="px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900 transition flex items-center gap-1">
-            <Film className="w-3.5 h-3.5 text-blue-500" /> الأفلام
-          </Link>
-          <Link href="/tv" className="px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900 transition flex items-center gap-1">
-            <Tv className="w-3.5 h-3.5 text-purple-500" /> المسلسلات
-          </Link>
-          <Link href="/categories" className="px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900 transition flex items-center gap-1">
-            <Grid className="w-3.5 h-3.5 text-emerald-500" /> التصنيفات
-          </Link>
-          <Link href="/watchlist" className="px-3 py-2 rounded-xl text-slate-300 hover:text-white hover:bg-slate-900 transition flex items-center gap-1">
-            <Heart className="w-3.5 h-3.5 text-rose-500" /> المفضلة
-          </Link>
-        </nav>
+return () => clearTimeout(timer);
+}, [query, pathname, searchParams, router]);
 
-        {/* Mobile menu button */}
-        <button
-          onClick={() => setIsOpen(!isOpen)}
-          className="md:hidden p-2 rounded-xl bg-slate-900 text-slate-300 hover:text-white border border-slate-800"
+const handleChange = (value: string) => {
+setQuery(value);
+const trimmed = value.trim();
+if (trimmed && pathname !== '/search') {
+  router.push(`/search?q=${encodeURIComponent(trimmed)}`);
+}
+};
+
+const handleSubmit = (e: React.FormEvent) => {
+e.preventDefault();
+const trimmed = query.trim();
+if (!trimmed) {
+  router.push(pathname === '/search' ? '/search' : '/');
+  return;
+}
+router.push(`/search?q=${encodeURIComponent(trimmed)}`);
+};
+
+const handleClear = () => {
+setQuery('');
+if (pathname === '/search') {
+  router.replace('/search');
+}
+};
+
+return (
+<header className="w-full bg-[#090d16]/90 backdrop-blur-xl border-b border-slate-800/80 sticky top-0 z-40" dir="rtl">
+  <div className="max-w-[1520px] mx-auto px-4 py-3 flex items-center justify-between gap-4">
+    <div className="flex items-center gap-5 min-w-0">
+      <Link href="/" onClick={() => setQuery('')} className="flex items-center gap-2.5 shrink-0 group">
+        <span className="w-10 h-10 rounded-xl bg-gradient-to-tr from-orange-600 via-orange-500 to-amber-400 text-slate-950 font-black text-xl flex items-center justify-center shadow-lg shadow-orange-500/25 group-hover:scale-105 transition">
+          F
+        </span>
+        <span className="flex flex-col leading-none">
+          <span className="text-white font-black text-base tracking-wide">FTVISION</span>
+          <span className="text-[10px] font-bold text-orange-400 tracking-widest mt-0.5">STREAM HUB</span>
+        </span>
+      </Link>
+
+      <nav className="hidden xl:flex items-center gap-4 text-xs font-bold text-slate-300">
+        <Link
+          href="/"
+          onClick={() => setQuery('')}
+          className={`flex items-center gap-1.5 transition ${
+            pathname === '/' ? 'text-orange-400' : 'hover:text-orange-400'
+          }`}
         >
-          {isOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
+          <Home className="w-3.5 h-3.5" />
+          <span>الرئيسية</span>
+        </Link>
+        <Link href="/anime" className="flex items-center gap-1.5 hover:text-orange-400 transition">
+          <Sparkles className="w-3.5 h-3.5 text-amber-400" />
+          <span>الأنمي</span>
+        </Link>
+        <Link href="/movies" className="flex items-center gap-1.5 hover:text-orange-400 transition">
+          <Film className="w-3.5 h-3.5 text-sky-400" />
+          <span>الأفلام</span>
+        </Link>
+        <Link href="/browse?type=tv" className="flex items-center gap-1.5 hover:text-orange-400 transition">
+          <Tv className="w-3.5 h-3.5 text-violet-400" />
+          <span>المسلسلات</span>
+        </Link>
+        <Link href="/browse" className="flex items-center gap-1.5 hover:text-orange-400 transition">
+          <LayoutGrid className="w-3.5 h-3.5 text-emerald-400" />
+          <span>التصنيفات</span>
+        </Link>
+        <Link href="/search" className="flex items-center gap-1.5 hover:text-orange-400 transition">
+          <Compass className="w-3.5 h-3.5 text-orange-400" />
+          <span>استكشاف</span>
+        </Link>
+        <Link href="/favorites" className="flex items-center gap-1.5 hover:text-rose-400 transition">
+          <Heart className="w-3.5 h-3.5 text-rose-400" />
+          <span>المفضلة</span>
+        </Link>
+      </nav>
+    </div>
+
+    <form onSubmit={handleSubmit} className="flex-1 max-w-lg">
+      <div className="relative flex items-center rounded-2xl bg-[#0f1624]/95 border border-slate-800/90 focus-within:border-orange-500/80 focus-within:ring-2 focus-within:ring-orange-500/20 focus-within:shadow-lg focus-within:shadow-orange-500/10 transition-all duration-200 px-3.5 py-2">
+        <Search className="w-4 h-4 text-orange-400/90 shrink-0 ml-3 pointer-events-none" />
+        <input
+          type="text"
+          value={query}
+          onChange={(e) => handleChange(e.target.value)}
+          placeholder="ابحث عن أنمي أو فيلم..."
+          className="w-full bg-transparent text-white placeholder:text-slate-400 text-xs sm:text-sm font-medium outline-none px-1.5"
+        />
+        {query && (
+          <button
+            type="button"
+            onClick={handleClear}
+            aria-label="مسح البحث"
+            className="text-slate-400 hover:text-white p-1 rounded-lg hover:bg-slate-800/70 transition mr-1"
+          >
+            <X className="w-3.5 h-3.5" />
+          </button>
+        )}
+        <button
+          type="submit"
+          className="mr-2 px-3 py-1 rounded-xl bg-orange-500/15 hover:bg-orange-500 text-orange-300 hover:text-slate-950 text-[11px] font-black transition shrink-0"
+        >
+          بحث
         </button>
       </div>
+    </form>
+  </div>
+</header>
+);
+}
 
-      {/* Mobile Menu */}
-      {isOpen && (
-        <div className="md:hidden border-b border-slate-800 bg-slate-950 p-4 space-y-3">
-          <form onSubmit={handleSearch} className="relative flex items-center">
-            <Search className="w-4 h-4 text-slate-400 absolute right-3 pointer-events-none" />
-            <input
-              type="text"
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder="ابحث عن أنمي أو فيلم..."
-              className="w-full bg-slate-900/90 text-sm text-white placeholder-slate-400 border border-slate-800 focus:border-orange-500 rounded-xl pr-9 pl-4 py-2 outline-none transition"
-            />
-          </form>
-          <div className="grid grid-cols-2 gap-2 text-xs font-bold pt-2">
-            <Link href="/" onClick={() => setIsOpen(false)} className="p-2.5 rounded-xl bg-slate-900 text-slate-200">
-              الرئيسية
-            </Link>
-            <Link href="/anime" onClick={() => setIsOpen(false)} className="p-2.5 rounded-xl bg-slate-900 text-slate-200">
-              الأنمي
-            </Link>
-            <Link href="/movies" onClick={() => setIsOpen(false)} className="p-2.5 rounded-xl bg-slate-900 text-slate-200">
-              الأفلام
-            </Link>
-            <Link href="/tv" onClick={() => setIsOpen(false)} className="p-2.5 rounded-xl bg-slate-900 text-slate-200">
-              المسلسلات
-            </Link>
-            <Link href="/categories" onClick={() => setIsOpen(false)} className="p-2.5 rounded-xl bg-slate-900 text-slate-200">
-              التصنيفات
-            </Link>
-            <Link href="/watchlist" onClick={() => setIsOpen(false)} className="p-2.5 rounded-xl bg-slate-900 text-slate-200">
-              المفضلة
-            </Link>
-          </div>
-        </div>
-      )}
-    </header>
-  );
+export default function Navbar() {
+return (
+<Suspense fallback={null}>
+  <NavbarContent />
+</Suspense>
+);
 }
