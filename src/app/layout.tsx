@@ -16,15 +16,9 @@ export const viewport: Viewport = {
   maximumScale: 1,
 };
 
-export const metadata: Metadata = {
-  title: 'FTVision - مشاهدة الأفلام والأنمي أونلاين',
-  description: 'منصة FTVision لمشاهدة أحدث الأنميات والأفلام بجودة عالية وسيرفرات سريعة.',
-  manifest: '/manifest.json',
-  icons: {
-    icon: '/favicon-ftvision.svg',
-    shortcut: '/favicon-ftvision.svg',
-    apple: '/favicon-ftvision.svg',
-  },
+export const metadata = {
+  title: "FTVision — أفلام، مسلسلات وأنمي",
+  description: "منصة عرض وفهرسة معلومات الأفلام والمسلسلات والأنمي عبر واجهات ومصادر خارجية.",
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {

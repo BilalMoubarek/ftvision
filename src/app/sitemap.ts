@@ -1,14 +1,14 @@
-import { MetadataRoute } from 'next';
+import type { MetadataRoute } from 'next';
 
-export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = 'https://ftvision.vercel.app';
+export default function sitemap(): MetadataRoute.Sitemap {
+const baseUrl = 'https://ftvision-cinema.vercel.app';
+const routes = ['', '/terms', '/privacy', '/cookies', '/dmca'];
+const now = new Date();
 
-  const routes = ['', '/movies', '/series', '/anime', '/explore', '/watchlist'].map((route) => ({
-    url: `${baseUrl}${route}`,
-    lastModified: new Date(),
-    changeFrequency: 'daily' as const,
-    priority: route === '' ? 1.0 : 0.8,
-  }));
-
-  return routes;
+return routes.map((route) => ({
+url: `${baseUrl}${route}`,
+lastModified: now,
+changeFrequency: route === '' ? 'daily' : 'monthly',
+priority: route === '' ? 1 : 0.5,
+}));
 }
