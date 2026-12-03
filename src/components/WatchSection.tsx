@@ -61,7 +61,20 @@ const normalizedType: "movie" | "tv" = type === "tv" ? "tv" : "movie";
     setTimeout(() => setCopiedLink(false), 2000);
   };
 
-  const clearFallbackTimer = () => {
+    useEffect(() => {
+    if (typeof window === "undefined") return;
+    const url = new URL(window.location.href);
+    if (normalizedType === "tv") {
+      url.searchParams.set("season", String(season));
+      url.searchParams.set("episode", String(episode));
+    } else {
+      url.searchParams.delete("season");
+      url.searchParams.delete("episode");
+    }
+    window.history.replaceState(window.history.state, "", url.toString());
+  }, [id, normalizedType, season, episode]);
+
+const clearFallbackTimer = () => {
 if (timerRef.current) {
   clearTimeout(timerRef.current);
   timerRef.current = null;
