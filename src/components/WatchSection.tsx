@@ -33,6 +33,19 @@ return encoded;
 export default function WatchSection({
 
 id, type, seasons }: WatchSectionProps) {
+
+const triggerFastServerFallback = () => {
+try {
+  const serverButtons = Array.from(document.querySelectorAll("[data-server-index]"));
+  if (serverButtons.length > 1) {
+    const currentIdx = Number(localStorage.getItem("ftvision_last_server_idx") || "0");
+    const nextIdx = (currentIdx + 1) % serverButtons.length;
+    localStorage.setItem("ftvision_last_server_idx", String(nextIdx));
+    (serverButtons[nextIdx] as HTMLElement)?.click?.();
+  }
+} catch {}
+};
+
   const handleServerFallback = () => {
 try {
   const serverButtons = Array.from(document.querySelectorAll("[data-server-index]"));
