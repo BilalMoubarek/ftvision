@@ -173,7 +173,8 @@ return (
       src={getEmbedUrl()}
       className="w-full h-full border-0"
       allowFullScreen
-      scrolling="no"
+          scrolling="no"
+          sandbox="allow-scripts allow-same-origin allow-forms allow-presentation"
       onLoad={() => {
         setIframeLoaded(true);
         clearFallbackTimer();
