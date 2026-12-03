@@ -14,7 +14,7 @@ export default function HeroBanner({ defaultItem }: { defaultItem: any }) {
 
     if (customHeroId && customHeroId !== defaultItem?.id?.toString()) {
       const apiKey = process.env.NEXT_PUBLIC_TMDB_API_KEY || '300114b116c2f9173cc2a6436f334808';
-      fetch(`https://api.themoviedb.org/3/${customHeroType}/${customHeroId}?api_key=${apiKey}&language=ar-SA`)
+      fetch(`https://api.themoviedb.org/3/${customHeroType}/${customHeroId}?api_key=${apiKey}&language=en-US`)
         .then((res) => res.json())
         .then((data) => {
           if (data && data.id) {

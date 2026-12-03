@@ -11,7 +11,7 @@ export default async function ExplorePage({ searchParams }: ExploreProps) {
 
   const API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY || '300114b116c2f9173cc2a6436f334808';
   const res = await fetch(
-    `https://api.themoviedb.org/3/discover/${type}?api_key=${API_KEY}&sort_by=${sort}&language=ar-SA`,
+    `https://api.themoviedb.org/3/discover/${type}?api_key=${API_KEY}&sort_by=${sort}&language=en-US`,
     { next: { revalidate: 3600 } }
   );
   const data = await res.json();

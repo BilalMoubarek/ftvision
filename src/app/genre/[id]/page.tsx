@@ -14,7 +14,7 @@ export default async function GenrePage({ params, searchParams }: GenrePageProps
   const API_KEY = process.env.NEXT_PUBLIC_TMDB_API_KEY || '300114b116c2f9173cc2a6436f334808';
   
   const res = await fetch(
-    `https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&with_genres=${id}&sort_by=popularity.desc&language=ar-SA`,
+    `https://api.themoviedb.org/3/discover/movie?api_key=${API_KEY}&with_genres=${id}&sort_by=popularity.desc&language=en-US`,
     { cache: 'no-store' }
   );
   const data = await res.json();

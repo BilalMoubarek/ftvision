@@ -6,7 +6,7 @@ export const tmdb = {
   getTrending: async (type = 'all') => {
     try {
       const res = await fetch(
-        `${BASE_URL}/trending/${type}/day?api_key=${API_KEY}&language=ar-SA`,
+        `${BASE_URL}/trending/${type}/day?api_key=${API_KEY}&language=en-US`,
         { next: { revalidate: 3600 } }
       );
       if (!res.ok) return [];
@@ -22,7 +22,7 @@ export const tmdb = {
   getAnime: async () => {
     try {
       const res = await fetch(
-        `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=16&sort_by=popularity.desc&language=ar-SA`,
+        `${BASE_URL}/discover/tv?api_key=${API_KEY}&with_genres=16&sort_by=popularity.desc&language=en-US`,
         { next: { revalidate: 3600 } }
       );
       if (!res.ok) return [];
@@ -38,7 +38,7 @@ export const tmdb = {
   getMovies: async () => {
     try {
       const res = await fetch(
-        `${BASE_URL}/discover/movie?api_key=${API_KEY}&sort_by=popularity.desc&language=ar-SA`,
+        `${BASE_URL}/discover/movie?api_key=${API_KEY}&sort_by=popularity.desc&language=en-US`,
         { next: { revalidate: 3600 } }
       );
       if (!res.ok) return [];
@@ -54,7 +54,7 @@ export const tmdb = {
   search: async (query) => {
     try {
       const res = await fetch(
-        `${BASE_URL}/search/multi?api_key=${API_KEY}&query=${encodeURIComponent(query)}&language=ar-SA`,
+        `${BASE_URL}/search/multi?api_key=${API_KEY}&query=${encodeURIComponent(query)}&language=en-US`,
         { next: { revalidate: 60 } }
       );
       if (!res.ok) return [];
@@ -70,7 +70,7 @@ export const tmdb = {
   getDetails: async (type, id) => {
     try {
       const res = await fetch(
-        `${BASE_URL}/${type}/${id}?api_key=${API_KEY}&append_to_response=videos,credits&language=ar-SA`,
+        `${BASE_URL}/${type}/${id}?api_key=${API_KEY}&append_to_response=videos,credits&language=en-US`,
         { next: { revalidate: 3600 } }
       );
       if (!res.ok) return null;

@@ -1,44 +1,46 @@
-"use client";
+'use client';
 
-import { useEffect, useState } from "react";
-import Link from "next/link";
-import { Play, Clock, X } from "lucide-react";
+import { useEffect, useState } from 'react';
+import Link from 'next/link';
+import { Play, Trash2, Film } from 'lucide-react';
 
-export interface WatchHistoryItem {
-  id: string;
-  type: "movie" | "tv";
-  title: string;
-  poster?: string;
+interface HistoryItem {
+  id: number | string;
+  type?: 'movie' | 'tv';
+  mediaType?: 'movie' | 'tv';
+  title?: string;
+  name?: string;
+  poster_path?: string | null;
+  posterPath?: string | null;
+  poster?: string | null;
+  backdrop_path?: string | null;
   season?: number;
   episode?: number;
-  updatedAt: number;
 }
 
-const HISTORY_KEY = "ftvision_continue_watching_v1";
 
-export function saveWatchHistory(item: Omit<WatchHistoryItem, "updatedAt">) {
+export function saveWatchHistory(entry: HistoryItem) {
+  if (typeof window === "undefined") return;
   try {
-    const raw = window.localStorage.getItem(HISTORY_KEY);
-    const list: WatchHistoryItem[] = raw ? JSON.parse(raw) : [];
-    const filtered = Array.isArray(list)
-      ? list.filter((x) => !(String(x.id) === String(item.id) && x.type === item.type))
-      : [];
-    const next: WatchHistoryItem[] = [{ ...item, updatedAt: Date.now() }, ...filtered].slice(0, 12);
-    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
+    const raw = window.localStorage.getItem("ftvision_history") || "[]";
+    const parsed = JSON.parse(raw);
+    const list = Array.isArray(parsed) ? parsed : [];
+    const filtered = list.filter((x: HistoryItem) => String(x.id) !== String(entry.id) || (x.mediaType || x.type) !== (entry.mediaType || entry.type));
+    window.localStorage.setItem("ftvision_history", JSON.stringify([entry, ...filtered].slice(0, 24)));
     window.dispatchEvent(new Event("ftvision-history-updated"));
-  } catch {
-    // تجاهل أخطاء التخزين
-  }
+  } catch {}
 }
 
 export default function ContinueWatching() {
-  const [items, setItems] = useState<WatchHistoryItem[]>([]);
+  const [items, setItems] = useState<HistoryItem[]>([]);
 
   const loadHistory = () => {
     try {
-      const raw = window.localStorage.getItem(HISTORY_KEY);
-      const parsed = raw ? JSON.parse(raw) : [];
-      setItems(Array.isArray(parsed) ? parsed : []);
+      const raw = localStorage.getItem('ftvision_history') || '[]';
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed)) {
+        setItems(parsed);
+      }
     } catch {
       setItems([]);
     }
@@ -46,89 +48,86 @@ export default function ContinueWatching() {
 
   useEffect(() => {
     loadHistory();
-    window.addEventListener("ftvision-history-updated", loadHistory);
-    window.addEventListener("storage", loadHistory);
+    window.addEventListener('storage', loadHistory);
+    window.addEventListener('ftvision-history-updated', loadHistory);
     return () => {
-      window.removeEventListener("ftvision-history-updated", loadHistory);
-      window.removeEventListener("storage", loadHistory);
+      window.removeEventListener('storage', loadHistory);
+      window.removeEventListener('ftvision-history-updated', loadHistory);
     };
   }, []);
 
-  const removeItem = (e: React.MouseEvent, id: string, type: "movie" | "tv") => {
-    e.preventDefault();
-    e.stopPropagation();
-    const updated = items.filter((x) => !(String(x.id) === String(id) && x.type === type));
-    setItems(updated);
-    window.localStorage.setItem(HISTORY_KEY, JSON.stringify(updated));
+  const clearHistory = () => {
+    localStorage.removeItem('ftvision_history');
+    setItems([]);
   };
 
   if (items.length === 0) return null;
 
   return (
-    <section className="space-y-4">
+    <section className="space-y-4 my-8" dir="rtl">
       <div className="flex items-center justify-between">
-        <h2 className="flex items-center gap-2 text-lg sm:text-xl font-black text-white">
-          <Clock className="w-5 h-5 text-orange-500" />
-          <span>متابعة المشاهدة</span>
-        </h2>
-        <span className="text-xs text-slate-400">{items.length} أعمال</span>
+        <div className="flex items-center gap-2">
+          <Play className="w-5 h-5 text-orange-500 fill-orange-500" />
+          <h2 className="text-lg sm:text-xl font-black text-white">متابعة المشاهدة</h2>
+        </div>
+        <button
+          onClick={clearHistory}
+          className="text-xs text-slate-400 hover:text-red-400 flex items-center gap-1 transition"
+        >
+          <Trash2 className="w-3.5 h-3.5" />
+          <span>مسح السجل</span>
+        </button>
       </div>
 
       <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-6 gap-4">
-        {items.map((item) => {
-          const href =
-            item.type === "tv"
-              ? `/watch/tv/${item.id}?season=${item.season || 1}&episode=${item.episode || 1}`
-              : `/watch/movie/${item.id}`;
+        {items.map((item, idx) => {
+          const mediaType = item.mediaType || item.type || 'movie';
+          const title = item.title || item.name || 'عرض';
+          
+          const rawPath = item.poster_path || item.posterPath || item.poster || item.backdrop_path || '';
+          let imageSrc = '';
+          if (rawPath) {
+            imageSrc = rawPath.startsWith('http') ? rawPath : `https://image.tmdb.org/t/p/w500${rawPath}`;
+          }
 
           return (
-            <div
-              key={`${item.type}-${item.id}`}
-              className="group relative rounded-2xl overflow-hidden bg-slate-900 border border-slate-800 hover:border-orange-500/50 transition"
+            <Link
+              key={`${item.id}-${idx}`}
+              href={`/watch/${mediaType}/${item.id}`}
+              className="group relative bg-slate-900 border border-slate-800 rounded-2xl overflow-hidden hover:border-orange-500/60 transition shadow-lg block"
             >
-              <Link href={href} className="block">
-                <div className="relative aspect-[2/3] w-full bg-slate-950 overflow-hidden">
-                  {item.poster ? (
-                    <img
-                      src={item.poster}
-                      alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
-                    />
-                  ) : (
-                    <div className="w-full h-full flex items-center justify-center text-xs text-slate-500">
-                      FTVision
-                    </div>
-                  )}
-
-                  <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-transparent to-transparent opacity-90" />
-
-                  <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition">
-                    <span className="w-11 h-11 rounded-full bg-orange-600 text-white flex items-center justify-center shadow-lg">
-                      <Play className="w-5 h-5 fill-current mr-0.5" />
-                    </span>
+              <div className="relative aspect-[2/3] w-full bg-slate-950 overflow-hidden">
+                {imageSrc ? (
+                  <img
+                    src={imageSrc}
+                    alt={title}
+                    loading="lazy"
+                    className="w-full h-full object-cover group-hover:scale-105 transition duration-300"
+                    onError={(e) => {
+                      (e.target as HTMLImageElement).style.display = 'none';
+                    }}
+                  />
+                ) : (
+                  <div className="w-full h-full flex flex-col items-center justify-center p-3 text-center text-slate-500 bg-slate-900">
+                    <Film className="w-8 h-8 text-orange-500/50 mb-2" />
+                    <span className="text-[11px] font-bold text-slate-300 line-clamp-2">{title}</span>
                   </div>
+                )}
 
-                  {item.type === "tv" && (
-                    <span className="absolute top-2 right-2 rounded-lg bg-slate-950/90 border border-slate-700/80 px-2 py-0.5 text-[11px] font-bold text-orange-400">
-                      م{item.season || 1} • ح{item.episode || 1}
-                    </span>
-                  )}
+                {(item.season !== undefined || item.episode !== undefined) && (
+                  <span className="absolute top-2 left-2 z-10 bg-orange-500 text-slate-950 text-[10px] font-black px-2 py-0.5 rounded-md">
+                    م{item.season || 1} : ح{item.episode || 1}
+                  </span>
+                )}
+
+                <div className="absolute inset-0 bg-gradient-to-t from-slate-950 via-slate-950/20 to-transparent opacity-90" />
+                
+                <div className="absolute bottom-2.5 right-2.5 left-2.5 flex items-center justify-between gap-1">
+                  <span className="text-xs font-bold text-white truncate">{title}</span>
+                  <Play className="w-3.5 h-3.5 text-orange-500 shrink-0" />
                 </div>
-
-                <div className="p-2.5">
-                  <p className="text-xs font-bold text-white truncate">{item.title}</p>
-                </div>
-              </Link>
-
-              <button
-                type="button"
-                onClick={(e) => removeItem(e, item.id, item.type)}
-                aria-label="إزالة من متابعة المشاهدة"
-                className="absolute top-2 left-2 w-6 h-6 rounded-full bg-slate-950/80 text-slate-400 hover:text-red-400 flex items-center justify-center opacity-0 group-hover:opacity-100 transition cursor-pointer"
-              >
-                <X className="w-3.5 h-3.5" />
-              </button>
-            </div>
+              </div>
+            </Link>
           );
         })}
       </div>
