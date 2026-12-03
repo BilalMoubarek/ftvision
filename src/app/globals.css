@@ -1,22 +1,30 @@
 @import "tailwindcss";
 
+:root {
+--bg-primary: #020617;
+--bg-surface: #0f172a;
+--accent-primary: #dc2626;
+--accent-hover: #ef4444;
+--text-main: #f8fafc;
+}
+
 body {
-  background-color: #020617;
-  color: #f8fafc;
+background-color: var(--bg-primary);
+color: var(--text-main);
 }
 
 /* Custom Scrollbar for FTVision */
 ::-webkit-scrollbar {
-  width: 8px;
-  height: 8px;
+width: 8px;
+height: 8px;
 }
 ::-webkit-scrollbar-track {
-  background: #020617;
+background: #020617;
 }
 ::-webkit-scrollbar-thumb {
-  background: #1e293b;
-  border-radius: 9999px;
+background: #1e293b;
+border-radius: 9999px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #dc2626;
+background: #dc2626;
 }

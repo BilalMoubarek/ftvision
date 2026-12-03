@@ -10,7 +10,7 @@ import { SpeedInsights } from '@vercel/speed-insights/next';
 import type { Metadata, Viewport } from 'next';
 
 export const viewport: Viewport = {
-  themeColor: '#f97316',
+  themeColor: '#dc2626',
   width: 'device-width',
   initialScale: 1,
   maximumScale: 1,
