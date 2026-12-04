@@ -70,10 +70,15 @@ SERVER_TEMPLATES[0].name
 const [season, setSeason] = useState<number>(initialSeason);
 const [episode, setEpisode] = useState<number>(1);
 const [healthData, setHealthData] = useState<ServerHealthState>({});
+const [autoSwitchNotice, setAutoSwitchNotice] = useState<string>("");
+const [reportStatus, setReportStatus] = useState<
+"idle" | "sending" | "sent" | "error"
+>("idle");
 
 useEffect(() => {
 setSeason(initialSeason);
 setEpisode(1);
+setReportStatus("idle");
 }, [id, type, initialSeason]);
 
 useEffect(() => {
@@ -115,7 +120,8 @@ async function loadHealth() {
     }
     setHealthData(map);
 
-    const defaultHealth = map[SERVER_TEMPLATES[0].name.toLowerCase()];
+    const defaultServer = SERVER_TEMPLATES[0];
+    const defaultHealth = map[defaultServer.name.toLowerCase()];
     if (defaultHealth && !defaultHealth.is_online) {
       const firstOnline = SERVER_TEMPLATES.find((s) => {
         const h = map[s.name.toLowerCase()];
@@ -123,6 +129,9 @@ async function loadHealth() {
       });
       if (firstOnline) {
         setSelectedServerName(firstOnline.name);
+        setAutoSwitchNotice(
+          `تم التبديل تلقائيًا من ${defaultServer.name} إلى ${firstOnline.name} لأن السيرفر الأول متوقف حاليًا.`
+        );
       }
     }
   } catch (err) {
@@ -142,11 +151,44 @@ const currentIndex = SERVER_TEMPLATES.findIndex(
 const activeTemplate =
 currentIndex >= 0 ? SERVER_TEMPLATES[currentIndex] : SERVER_TEMPLATES[0];
 
-const switchToNextServer = () => {
+const switchToNextServer = (reasonText?: string) => {
 const nextIdx =
   ((currentIndex >= 0 ? currentIndex : 0) + 1) % SERVER_TEMPLATES.length;
-setSelectedServerName(SERVER_TEMPLATES[nextIdx].name);
+const nextServer = SERVER_TEMPLATES[nextIdx];
+setSelectedServerName(nextServer.name);
+setReportStatus("idle");
+if (reasonText) {
+  setAutoSwitchNotice(reasonText);
+}
 };
+
+const handleReportBroken = async () => {
+if (reportStatus === "sending") return;
+setReportStatus("sending");
+try {
+  const res = await fetch("/api/report-server", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({
+      server_name: activeTemplate.name,
+      media_type: type,
+      media_id: id,
+      season: isTv ? season : null,
+      episode: isTv ? episode : null,
+      reason: "User reported playback issue",
+    }),
+  });
+  if (!res.ok) throw new Error("Request failed");
+  setReportStatus("sent");
+} catch {
+  setReportStatus("error");
+}
+};
+
+const onlineCount = SERVER_TEMPLATES.filter((s) => {
+const info = healthData[s.name.toLowerCase()];
+return info ? info.is_online : true;
+}).length;
 
 const embedUrl = isTv
 ? activeTemplate.tvUrl(id, season, episode)
@@ -156,16 +198,34 @@ const currentSeasonObj = seasons?.find((s) => s.season_number === season);
 const episodeCount = currentSeasonObj?.episode_count || 24;
 
 return (
-<div className="w-full max-w-6xl mx-auto p-4 space-y-6 text-white">
+<div className="w-full max-w-6xl mx-auto p-4 space-y-5 text-white">
+  {autoSwitchNotice && (
+    <div className="flex items-center justify-between gap-3 bg-amber-500/15 border border-amber-500/40 text-amber-200 px-4 py-3 rounded-xl text-sm">
+      <span>{autoSwitchNotice}</span>
+      <button
+        type="button"
+        onClick={() => setAutoSwitchNotice("")}
+        className="text-xs underline shrink-0"
+      >
+        إخفاء
+      </button>
+    </div>
+  )}
+
   <div className="flex flex-wrap items-center justify-between gap-4 bg-gray-900/80 p-4 rounded-xl border border-gray-800 backdrop-blur-md">
     <div className="flex items-center gap-3">
       <span className="relative flex h-3 w-3">
         <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75" />
         <span className="relative inline-flex rounded-full h-3 w-3 bg-emerald-500" />
       </span>
-      <h2 className="text-lg font-bold tracking-wide">
-        السيرفر النشط: {activeTemplate.name}
-      </h2>
+      <div>
+        <h2 className="text-lg font-bold tracking-wide">
+          السيرفر النشط: {activeTemplate.name}
+        </h2>
+        <p className="text-xs text-gray-400">
+          حالة الشبكة: {onlineCount}/{SERVER_TEMPLATES.length} سيرفرات شغالة
+        </p>
+      </div>
     </div>
 
     <div className="flex flex-wrap items-center gap-2">
@@ -178,7 +238,10 @@ return (
           <button
             key={server.name}
             type="button"
-            onClick={() => setSelectedServerName(server.name)}
+            onClick={() => {
+              setSelectedServerName(server.name);
+              setReportStatus("idle");
+            }}
             className={`flex items-center gap-2 px-3.5 py-1.5 rounded-lg text-sm font-medium transition-all duration-200 border ${
               isSelected
                 ? "bg-blue-600 border-blue-500 text-white shadow-lg shadow-blue-500/30 scale-105"
@@ -199,10 +262,29 @@ return (
 
       <button
         type="button"
-        onClick={switchToNextServer}
+        onClick={() =>
+          switchToNextServer(
+            `تم الانتقال إلى السيرفر التالي تلقائيًا.`
+          )
+        }
         className="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-amber-600/90 hover:bg-amber-500 text-white transition"
       >
         السيرفر التالي
+      </button>
+
+      <button
+        type="button"
+        onClick={handleReportBroken}
+        disabled={reportStatus === "sending" || reportStatus === "sent"}
+        className="px-3.5 py-1.5 rounded-lg text-sm font-medium bg-rose-600/80 hover:bg-rose-600 disabled:opacity-60 text-white transition"
+      >
+        {reportStatus === "sending"
+          ? "جاري الإرسال..."
+          : reportStatus === "sent"
+          ? "تم البلاغ ✓"
+          : reportStatus === "error"
+          ? "إعادة البلاغ"
+          : "إبلاغ عن مشكل"}
       </button>
     </div>
   </div>
@@ -263,7 +345,11 @@ return (
   <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-gray-800 shadow-2xl bg-black">
     <iframe
       src={embedUrl}
-      onError={switchToNextServer}
+      onError={() =>
+        switchToNextServer(
+          `وقع خطأ في تحميل ${activeTemplate.name}، تم التحويل للسيرفر الموالي.`
+        )
+      }
       className="w-full h-full border-0"
       allowFullScreen
       title={`FTVision Stream - ${activeTemplate.name}`}
