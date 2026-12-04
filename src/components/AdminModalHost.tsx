@@ -90,36 +90,16 @@ export default function AdminDashboard() {
   const [loadingSupabase, setLoadingSupabase] = useState(false);
 
   const loadSupabaseData = useCallback(async () => {
-    if (!SUPABASE_URL || !SUPABASE_KEY) return;
     setLoadingSupabase(true);
     try {
-      const base = SUPABASE_URL.replace(/\/$/, "");
-      const headers = {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-      };
-
-      const [hRes, rRes] = await Promise.all([
-        fetch(
-          `${base}/rest/v1/server_health?select=server_name,stream_url,is_online,status_code,last_checked&order=server_name.asc`,
-          { headers, cache: "no-store" }
-        ),
-        fetch(
-          `${base}/rest/v1/server_reports?select=id,server_name,media_type,media_id,season,episode,reason,created_at&order=created_at.desc&limit=25`,
-          { headers, cache: "no-store" }
-        ),
-      ]);
-
-      if (hRes.ok) {
-        const hData = await hRes.json();
-        if (Array.isArray(hData)) setSupabaseHealth(hData);
-      }
-      if (rRes.ok) {
-        const rData = await rRes.json();
-        if (Array.isArray(rData)) setSupabaseReports(rData);
+      const res = await fetch("/api/admin-data", { cache: "no-store" });
+      if (res.ok) {
+        const data = await res.json();
+        if (Array.isArray(data?.health)) setSupabaseHealth(data.health);
+        if (Array.isArray(data?.reports)) setSupabaseReports(data.reports);
       }
     } catch (err) {
-      console.error("Failed to load Supabase admin data:", err);
+      console.error("Failed to load admin data:", err);
     } finally {
       setLoadingSupabase(false);
     }
