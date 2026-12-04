@@ -232,7 +232,18 @@ export default function WatchSection({ id, type, seasons }: WatchSectionProps) {
         </div>
       )}
 
-      <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-gray-800 shadow-2xl bg-black">
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400 bg-gray-900/50 px-4 py-2 rounded-xl border border-gray-800/70">
+    <span className="truncate">URL: {embedUrl}</span>
+    <a
+      href={embedUrl}
+      target="_blank"
+      rel="noopener noreferrer"
+      className="px-3 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-white font-medium shrink-0"
+    >
+      فتح في نافذة جديدة
+    </a>
+  </div>
+<div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-gray-800 shadow-2xl bg-black">
         <iframe
           src={embedUrl}
           className="w-full h-full border-0"
