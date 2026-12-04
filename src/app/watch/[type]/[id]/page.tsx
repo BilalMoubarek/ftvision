@@ -144,5 +144,6 @@ export default async function WatchPage({ params }: PageProps) {
       {/* قسم التعليقات والنقاشات */}
       <CommentsSection mediaId={id} />
     </div>
+      </>
   );
 }

@@ -1,6 +1,7 @@
 'use client';
 
 import React from "react";
+import { fetchServerHealth } from "@/lib/supabaseHealth";
 import { useEffect, useRef, useState } from 'react';
 import { Server, Tv, Play, FastForward, AlertTriangle, CheckCircle2, RefreshCw, Link2 } from 'lucide-react';
 import { saveWatchHistory } from '@/components/ContinueWatching';
@@ -35,9 +36,26 @@ export default function WatchSection({
 
 id, type, seasons }: WatchSectionProps) {
   const [reloadNonce, setReloadNonce] = React.useState(0);
-  const isServerMarkedDead = (idx: number) => {
+  
+React.useEffect(() => {
+let active = true;
+fetchServerHealth().then((rows) => {
+  if (!active || !Array.isArray(rows)) return;
+  const downNames = rows.filter((r) => r && r.is_online === false).map((r) => r.server_name);
+  try {
+    localStorage.setItem("ftvision_remote_dead_servers", JSON.stringify(downNames));
+  } catch {}
+});
+return () => { active = false; };
+}, []);
+const isServerMarkedDead = (idx: number) => {
     try {
       const deadList = JSON.parse(localStorage.getItem("ftvision_dead_servers") || "[]");
+  const remoteDead = JSON.parse(localStorage.getItem("ftvision_remote_dead_servers") || "[]");
+  const buttons = Array.from(document.querySelectorAll("[data-server-index]"));
+  const btn = buttons[idx];
+  const serverLabel = (btn?.textContent || btn?.getAttribute("data-server-name") || "").trim();
+  if (serverLabel && Array.isArray(remoteDead) && remoteDead.includes(serverLabel)) return true;
       return Array.isArray(deadList) && deadList.includes(idx);
     } catch {
       return false;
