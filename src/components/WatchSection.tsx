@@ -1,5 +1,6 @@
 'use client';
 
+import React from "react";
 import { useEffect, useRef, useState } from 'react';
 import { Server, Tv, Play, FastForward, AlertTriangle, CheckCircle2, RefreshCw, Link2 } from 'lucide-react';
 import { saveWatchHistory } from '@/components/ContinueWatching';
@@ -33,6 +34,7 @@ return encoded;
 export default function WatchSection({
 
 id, type, seasons }: WatchSectionProps) {
+  const [reloadNonce, setReloadNonce] = React.useState(0);
   const isServerMarkedDead = (idx: number) => {
     try {
       const deadList = JSON.parse(localStorage.getItem("ftvision_dead_servers") || "[]");
@@ -51,6 +53,7 @@ id, type, seasons }: WatchSectionProps) {
     return (fromIdx + 1) % total;
   };
   const clearServerRetryOnLoad = () => {
+    try { window.dispatchEvent(new Event("ftvision_fallback_cleared")); } catch {}
     try {
       const currentIdx = Number(localStorage.getItem("ftvision_last_server_idx") || "0");
       const retries = JSON.parse(localStorage.getItem("ftvision_server_retries") || "{}");
@@ -58,6 +61,22 @@ id, type, seasons }: WatchSectionProps) {
       localStorage.setItem("ftvision_server_retries", JSON.stringify(retries));
     } catch {}
   };
+  useEffect(() => {
+    const timer = window.setTimeout(() => {
+      try {
+        const currentIdx = Number(localStorage.getItem("ftvision_last_server_idx") || "0");
+        const buttons = Array.from(document.querySelectorAll("[data-server-index]"));
+        if (buttons.length > 1) {
+          const nextIdx = findNextHealthyServerIndex(currentIdx, buttons.length);
+          localStorage.setItem("ftvision_last_server_idx", String(nextIdx));
+          (buttons[nextIdx] as HTMLElement | undefined)?.click?.();
+        }
+      } catch {}
+    }, 6000);
+    const onCleared = () => window.clearTimeout(timer);
+    window.addEventListener("ftvision_fallback_cleared", onCleared);
+    return () => { window.clearTimeout(timer); window.removeEventListener("ftvision_fallback_cleared", onCleared); };
+  }, [reloadNonce]);
 
 useEffect(() => {
 try {
