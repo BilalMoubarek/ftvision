@@ -315,6 +315,12 @@ try {
 const unreadCount = visitorMessages.filter((m) => !m.read).length;
 
 if (!authenticated) {
+  const handleResetDeadServers = () => {
+    try {
+      localStorage.removeItem("ftvision_dead_servers");
+      localStorage.removeItem("ftvision_server_retries");
+    } catch {}
+  };
 return (
   <div className="min-h-[65vh] flex items-center justify-center p-4" dir="rtl">
     <form onSubmit={handleLogin} className="bg-zinc-900 border border-zinc-800 p-8 rounded-3xl max-w-sm w-full space-y-6 shadow-2xl">
@@ -919,6 +925,7 @@ return (
               <div className="flex items-center justify-between">
                 <span className="text-xs font-bold text-slate-300">اختبار سريع للسيرفرات</span>
                 <button type="button" onClick={handleCheckServers} className="px-3 py-1 rounded-lg text-xs font-bold bg-slate-800 hover:bg-slate-700 text-amber-300 border border-slate-700 cursor-pointer">فحص السيرفرات</button>
+                <button type="button" data-ftvision-reset-dead="true" onClick={() => { try { localStorage.removeItem("ftvision_dead_servers"); localStorage.removeItem("ftvision_server_retries"); } catch {} }}>تصفير المعطلة</button>
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {QUICK_CHECK_SERVERS.map((srv) => {
