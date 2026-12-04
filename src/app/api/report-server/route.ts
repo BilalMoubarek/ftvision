@@ -66,12 +66,7 @@ if (telegramBotToken && telegramChatId) {
       ? `${payload.media_type}/${payload.media_id} (S${payload.season || 1}E${payload.episode || 1})`
       : `${payload.media_type || "media"}/${payload.media_id || "-"}`;
 
-  const text = [
-    "⚠️ *FTVision Server Report*",
-    `• *Server:* ${payload.server_name}`,
-    `• *Title:* ${targetInfo}`,
-    `• *Reason:* ${payload.reason}`,
-  ].join("\n");
+  const text = `⚠️ FTVision Server Report\n• Server: ${payload.server_name}\n• Title: ${targetInfo}\n• Reason: ${payload.reason}`;
 
   const tgRes = await fetch(
     `https://api.telegram.org/bot${telegramBotToken}/sendMessage`,
@@ -81,7 +76,6 @@ if (telegramBotToken && telegramChatId) {
       body: JSON.stringify({
         chat_id: telegramChatId,
         text,
-        parse_mode: "Markdown",
       }),
     }
   );
