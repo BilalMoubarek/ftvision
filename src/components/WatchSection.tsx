@@ -41,6 +41,23 @@ id, type, seasons }: WatchSectionProps) {
       return false;
     }
   };
+  const findNextHealthyServerIndex = (fromIdx: number, total: number) => {
+    if (total <= 1) return 0;
+    for (let offset = 1; offset <= total; offset++) {
+      const candidate = (fromIdx + offset) % total;
+      if (!isServerMarkedDead(candidate)) return candidate;
+    }
+    try { localStorage.removeItem("ftvision_dead_servers"); } catch {}
+    return (fromIdx + 1) % total;
+  };
+  const clearServerRetryOnLoad = () => {
+    try {
+      const currentIdx = Number(localStorage.getItem("ftvision_last_server_idx") || "0");
+      const retries = JSON.parse(localStorage.getItem("ftvision_server_retries") || "{}");
+      delete retries[currentIdx];
+      localStorage.setItem("ftvision_server_retries", JSON.stringify(retries));
+    } catch {}
+  };
 
 useEffect(() => {
 try {
