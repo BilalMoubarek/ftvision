@@ -58,7 +58,7 @@ const ADMIN_PASS = 'bilal123';
 const QUICK_CHECK_SERVERS = [
 { id: "1", name: "سيرفر 1 (VidSrc XYZ)", url: "https://vidsrc.xyz" },
 { id: "2", name: "سيرفر 2 (VidSrc TO)", url: "https://vidsrc.to" },
-{ id: "3", name: "سيرفر 3 (AutoEmbed)", url: "https://player.autoembed.cc" },
+{ id: "3", name: "سيرفر 3 (VidSrc XYZ)", url: "https://vidsrc.xyz" },
 { id: "4", name: "سيرفر 4 (VidSrc ME)", url: "https://vidsrc.me" },
 ];
 
@@ -497,7 +497,7 @@ return (
           {[
             { id: '1', name: 'سيرفر 1 (VidSrc XYZ)' },
             { id: '2', name: 'سيرفر 2 (VidSrc TO)' },
-            { id: '3', name: 'سيرفر 3 (AutoEmbed)' },
+            { id: '3', name: 'سيرفر 3 (VidSrc XYZ)' },
             { id: '4', name: 'سيرفر 4 (VidSrc ME)' },
           ].map((srv) => (
             <label key={srv.id} className="flex items-center gap-3 bg-zinc-950 p-3 rounded-xl border border-zinc-800/80 cursor-pointer hover:border-zinc-700">

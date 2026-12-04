@@ -14,7 +14,7 @@ seasons?: any[];
 const SERVERS = [
 { id: 1, name: 'سيرفر 1 (VidSrc XYZ)' },
 { id: 2, name: 'سيرفر 2 (VidSrc TO)' },
-{ id: 3, name: 'سيرفر 3 (AutoEmbed)' },
+{ id: 3, name: 'سيرفر 3 (VidSrc XYZ)' },
 { id: 4, name: 'سيرفر 4 (VidSrc ME)' },
 ];
 const SERVER_IDS = SERVERS.map((s) => s.id);
@@ -59,6 +59,20 @@ id, type, seasons }: WatchSectionProps) {
       const retries = JSON.parse(localStorage.getItem("ftvision_server_retries") || "{}");
       delete retries[currentIdx];
       localStorage.setItem("ftvision_server_retries", JSON.stringify(retries));
+    } catch {}
+  };
+  const handleIframeErrorFallback = () => {
+    try {
+      const currentIdx = Number(localStorage.getItem("ftvision_last_server_idx") || "0");
+      const deadList = JSON.parse(localStorage.getItem("ftvision_dead_servers") || "[]");
+      const nextDead = Array.from(new Set([...(Array.isArray(deadList) ? deadList : []), currentIdx]));
+      localStorage.setItem("ftvision_dead_servers", JSON.stringify(nextDead));
+      const buttons = Array.from(document.querySelectorAll("[data-server-index]"));
+      if (buttons.length > 1) {
+        const nextIdx = findNextHealthyServerIndex(currentIdx, buttons.length);
+        localStorage.setItem("ftvision_last_server_idx", String(nextIdx));
+        (buttons[nextIdx] as HTMLElement | undefined)?.click?.();
+      }
     } catch {}
   };
   useEffect(() => {
@@ -257,12 +271,12 @@ const getEmbedUrl = () => {
 if (type === 'movie') {
   if (server === 1) return `https://vidsrc.xyz/embed/movie/${id}`;
   if (server === 2) return `https://vidsrc.to/embed/movie/${id}`;
-  if (server === 3) return `https://player.autoembed.cc/embed/movie/${id}`;
+  if (server === 3) return `https://vidsrc.xyz/embed/movie/${id}`;
   return `https://vidsrc.me/embed/movie?tmdb=${id}`;
 } else {
   if (server === 1) return `https://vidsrc.xyz/embed/tv/${id}/${season}/${episode}`;
   if (server === 2) return `https://vidsrc.to/embed/tv/${id}/${season}/${episode}`;
-  if (server === 3) return `https://player.autoembed.cc/embed/tv/${id}/${season}/${episode}`;
+  if (server === 3) return `https://vidsrc.xyz/embed/tv/${id}/${season}/${episode}`;
   return `https://vidsrc.me/embed/tv?tmdb=${id}&season=${season}&episode=${episode}`;
 }
 };
@@ -319,7 +333,8 @@ return (
       onLoad={() => {
         setIframeLoaded(true);
         clearFallbackTimer();
-      }}
+      }
+    }
       onError={() => {
         if (autoFallback) {
           triggerNextServer(`تعذر تحميل السيرفر ${server}، تم التحويل تلقائياً...`);

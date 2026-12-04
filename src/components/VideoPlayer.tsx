@@ -29,7 +29,7 @@ export default function VideoPlayer({
         case 2:
           return `https://vidlink.pro/movie/${id}`;
         case 3:
-          return `https://autoembed.cc/embed/movie/${id}`;
+          return `https://vidsrc.xyz/embed/movie/${id}`;
         case 4:
           return `https://vidsrc.me/embed/movie?tmdb=${id}`;
         default:
@@ -42,7 +42,7 @@ export default function VideoPlayer({
         case 2:
           return `https://vidlink.pro/tv/${id}/${season}/${episode}`;
         case 3:
-          return `https://autoembed.cc/embed/tv/${id}/${season}/${episode}`;
+          return `https://vidsrc.xyz/embed/tv/${id}/${season}/${episode}`;
         case 4:
           return `https://vidsrc.me/embed/tv?tmdb=${id}&season=${season}&episode=${episode}`;
         default:
