@@ -19,7 +19,7 @@ export default function CommentsSection({ mediaId }: { mediaId: string }) {
 
     const newComment = {
       id: Date.now(),
-      author: author.trim() || 'متابع FTVision',
+      author: author.trim() || 'متابع Shira',
       text: text.trim(),
       date: new Date().toLocaleDateString('ar-SA'),
     };

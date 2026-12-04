@@ -109,7 +109,7 @@ const [savedSuccess, setSavedSuccess] = useState(false);
 const [contactSavedSuccess, setContactSavedSuccess] = useState(false);
 
 const [siteName, setSiteName] = useState('FTVISION');
-const [siteDesc, setSiteDesc] = useState('منصة FTVision لمشاهدة أحدث الأنميات والأفلام بجودة عالية وسيرفرات سريعة.');
+const [siteDesc, setSiteDesc] = useState('منصة Shira لمشاهدة أحدث الأنميات والأفلام بجودة عالية وسيرفرات سريعة.');
 const [siteFavicon, setSiteFavicon] = useState('');
 const [noticeText, setNoticeText] = useState('');
 const [noticeColor, setNoticeColor] = useState('red');
@@ -176,10 +176,10 @@ checkApiConnection();
 
 const handleMsgEvent = () => loadMessages();
 window.addEventListener('storage', handleMsgEvent);
-window.addEventListener('ftvision-messages-updated', handleMsgEvent);
+window.addEventListener('Shira-messages-updated', handleMsgEvent);
 return () => {
   window.removeEventListener('storage', handleMsgEvent);
-  window.removeEventListener('ftvision-messages-updated', handleMsgEvent);
+  window.removeEventListener('Shira-messages-updated', handleMsgEvent);
 };
 }, []);
 
@@ -231,7 +231,7 @@ localStorage.setItem('ftvision_show_series', showSeriesSection.toString());
 localStorage.setItem('ftvision_show_anime', showAnimeSection.toString());
 
 localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(contactSettings));
-window.dispatchEvent(new Event('ftvision-contact-updated'));
+window.dispatchEvent(new Event('Shira-contact-updated'));
 window.dispatchEvent(new Event('storage'));
 
 setSavedSuccess(true);
@@ -252,7 +252,7 @@ const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json
 const url = URL.createObjectURL(blob);
 const a = document.createElement('a');
 a.href = url;
-a.download = `ftvision-settings-backup-${Date.now()}.json`;
+a.download = `Shira-settings-backup-${Date.now()}.json`;
 a.click();
 URL.revokeObjectURL(url);
 };
@@ -274,7 +274,7 @@ if (confirm('هل أنت تأكد من إعادة ضبط جميع الإعداد
 const saveContactSettings = (e: React.FormEvent) => {
 e.preventDefault();
 window.localStorage.setItem(CONTACT_STORAGE_KEY, JSON.stringify(contactSettings));
-window.dispatchEvent(new Event('ftvision-contact-updated'));
+window.dispatchEvent(new Event('Shira-contact-updated'));
 setContactSavedSuccess(true);
 setTimeout(() => setContactSavedSuccess(false), 2000);
 };
@@ -328,7 +328,7 @@ return (
         <div className="w-14 h-14 bg-red-600/15 text-red-500 rounded-2xl flex items-center justify-center mx-auto border border-red-600/30">
           <Lock className="w-7 h-7" />
         </div>
-        <h1 className="text-2xl font-black text-white">لوحة تحكم FTVision</h1>
+        <h1 className="text-2xl font-black text-white">لوحة تحكم Shira</h1>
         <p className="text-xs text-zinc-400">أدخل رمز المرور للوصول إلى إعدادات المنصة</p>
       </div>
 
@@ -367,7 +367,7 @@ return (
         <ShieldCheck className="w-7 h-7" />
       </div>
       <div>
-        <h1 className="text-2xl font-black text-white">مركز التحكم (FTVision Admin)</h1>
+        <h1 className="text-2xl font-black text-white">مركز التحكم (Shira Admin)</h1>
         <p className="text-xs text-zinc-400">إدارة الأقسام، المشغل، الهوية، الرسائل، والإعلانات</p>
       </div>
     </div>
@@ -786,7 +786,7 @@ return (
             onChange={(e) => setNoticeColor(e.target.value)}
             className="w-full bg-zinc-950 border border-zinc-800 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-red-500"
           >
-            <option value="red">أحمر (FTVision)</option>
+            <option value="red">أحمر (Shira)</option>
             <option value="amber">ذهبي</option>
             <option value="slate">داكن</option>
           </select>

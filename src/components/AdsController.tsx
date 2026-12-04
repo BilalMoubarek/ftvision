@@ -16,7 +16,7 @@ export default function AdsController() {
       keysToClear.forEach((k) => window.localStorage.removeItem(k));
       window.sessionStorage.removeItem("ftvision_pop_fired");
 
-      const oldContainer = document.getElementById("ftvision-custom-ad-script");
+      const oldContainer = document.getElementById("Shira-custom-ad-script");
       if (oldContainer) {
         oldContainer.remove();
       }

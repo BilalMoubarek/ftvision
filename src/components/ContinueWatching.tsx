@@ -27,7 +27,7 @@ export function saveWatchHistory(entry: HistoryItem) {
     const list = Array.isArray(parsed) ? parsed : [];
     const filtered = list.filter((x: HistoryItem) => String(x.id) !== String(entry.id) || (x.mediaType || x.type) !== (entry.mediaType || entry.type));
     window.localStorage.setItem("ftvision_history", JSON.stringify([entry, ...filtered].slice(0, 24)));
-    window.dispatchEvent(new Event("ftvision-history-updated"));
+    window.dispatchEvent(new Event("Shira-history-updated"));
   } catch {}
 }
 
@@ -49,10 +49,10 @@ export default function ContinueWatching() {
   useEffect(() => {
     loadHistory();
     window.addEventListener('storage', loadHistory);
-    window.addEventListener('ftvision-history-updated', loadHistory);
+    window.addEventListener('Shira-history-updated', loadHistory);
     return () => {
       window.removeEventListener('storage', loadHistory);
-      window.removeEventListener('ftvision-history-updated', loadHistory);
+      window.removeEventListener('Shira-history-updated', loadHistory);
     };
   }, []);
 

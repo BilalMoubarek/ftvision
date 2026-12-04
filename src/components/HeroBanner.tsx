@@ -31,7 +31,7 @@ export default function HeroBanner({ defaultItem }: { defaultItem: any }) {
   const overview = heroData.overview || 'استمتع بمشاهدة أحدث الحلقات والأفلام بجودة عالية وسيرفرات فائقة السرعة.';
   const backdropUrl = heroData.backdrop_path
     ? `https://image.tmdb.org/t/p/original${heroData.backdrop_path}`
-    : 'https://via.placeholder.com/1920x1080?text=FTVision+Stream';
+    : 'https://via.placeholder.com/1920x1080?text=Shira+Stream';
   const type = heroData.media_type || (heroData.first_air_date ? 'tv' : 'movie');
 
   return (

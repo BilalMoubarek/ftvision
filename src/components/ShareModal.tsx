@@ -15,7 +15,7 @@ export default function ShareModal({ title }: { title: string }) {
   };
 
   const shareWhatsApp = () => {
-    const text = encodeURIComponent(`شاهد الآن "${title}" على FTVision: ${window.location.href}`);
+    const text = encodeURIComponent(`شاهد الآن "${title}" على Shira: ${window.location.href}`);
     window.open(`https://api.whatsapp.com/send?text=${text}`, '_blank');
   };
 

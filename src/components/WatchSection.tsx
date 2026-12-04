@@ -190,7 +190,7 @@ if (timerRef.current) {
 };
 
 useEffect(() => {
-const docTitle = typeof document !== "undefined" ? document.title.replace(" - FTVision", "").trim() : "";
+const docTitle = typeof document !== "undefined" ? document.title.replace(" - Shira", "").trim() : "";
 saveWatchHistory({
   id: String(id),
   type: normalizedType,
@@ -299,7 +299,7 @@ try {
   };
   const updated = Array.isArray(current) ? [newReport, ...current] : [newReport];
   window.localStorage.setItem(storageKey, JSON.stringify(updated));
-  window.dispatchEvent(new Event("ftvision-messages-updated"));
+  window.dispatchEvent(new Event("Shira-messages-updated"));
   setReportedServer(true);
   setTimeout(() => setReportedServer(false), 3000);
 } catch {

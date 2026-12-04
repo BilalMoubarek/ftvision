@@ -13,7 +13,7 @@ export default function NoticeBar() {
     const savedColor = localStorage.getItem('ftvision_notice_color');
 
     if (savedNotice) setNotice(savedNotice);
-    else setNotice('مرحباً بكم في FTVision! أحدث الأنميات والأفلام مترجمة بجودة عالية.');
+    else setNotice('مرحباً بكم في Shira! أحدث الأنميات والأفلام مترجمة بجودة عالية.');
 
     if (savedColor) setColor(savedColor);
   }, []);
