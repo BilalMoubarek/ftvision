@@ -33,6 +33,14 @@ return encoded;
 export default function WatchSection({
 
 id, type, seasons }: WatchSectionProps) {
+  const isServerMarkedDead = (idx: number) => {
+    try {
+      const deadList = JSON.parse(localStorage.getItem("ftvision_dead_servers") || "[]");
+      return Array.isArray(deadList) && deadList.includes(idx);
+    } catch {
+      return false;
+    }
+  };
 
 useEffect(() => {
 try {
