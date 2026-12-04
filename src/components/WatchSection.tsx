@@ -37,6 +37,11 @@ movieUrl: (id) => `https://vidlink.pro/movie/${id}`,
 tvUrl: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}`,
 },
 {
+name: "VidSrc ME",
+movieUrl: (id) => `https://vidsrc.me/embed/movie/${id}`,
+tvUrl: (id, s, e) => `https://vidsrc.me/embed/tv/${id}/${s}-${e}`,
+},
+{
 name: "VidSrc CC",
 movieUrl: (id) => `https://vidsrc.cc/v2/embed/movie/${id}`,
 tvUrl: (id, s, e) => `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}`,
@@ -45,11 +50,6 @@ tvUrl: (id, s, e) => `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}`,
 name: "AutoEmbed",
 movieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}`,
 tvUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`,
-},
-{
-name: "VidSrc ME",
-movieUrl: (id) => `https://vidsrc.me/embed/movie/${id}`,
-tvUrl: (id, s, e) => `https://vidsrc.me/embed/tv/${id}/${s}-${e}`,
 },
 ];
 
@@ -143,7 +143,8 @@ const activeTemplate =
 currentIndex >= 0 ? SERVER_TEMPLATES[currentIndex] : SERVER_TEMPLATES[0];
 
 const switchToNextServer = () => {
-const nextIdx = ((currentIndex >= 0 ? currentIndex : 0) + 1) % SERVER_TEMPLATES.length;
+const nextIdx =
+  ((currentIndex >= 0 ? currentIndex : 0) + 1) % SERVER_TEMPLATES.length;
 setSelectedServerName(SERVER_TEMPLATES[nextIdx].name);
 };
 
