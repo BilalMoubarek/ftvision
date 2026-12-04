@@ -77,8 +77,16 @@ export default async function WatchPage({ params }: PageProps) {
     ? `https://image.tmdb.org/t/p/w500${details.poster_path}`
     : 'https://via.placeholder.com/500x750?text=No+Poster';
 
+    const jsonLd = {
+    '@context': 'https://schema.org',
+    '@type': details?.first_air_date ? 'TVSeries' : 'Movie',
+    'name': typeof title !== 'undefined' ? title : (details?.title || details?.name || 'FTVision'),
+    'description': details?.overview || '',
+    'image': details?.poster_path ? `https://image.tmdb.org/t/p/w500${details.poster_path}` : undefined,
+  };
   return (
-    <div className="space-y-8 max-w-6xl mx-auto">
+    <>
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd) }} /><div className="space-y-8 max-w-6xl mx-auto">
       {/* مشغل الفيديو والسيرفرات */}
       <WatchSection id={id} type={type} seasons={details.seasons} />
 
