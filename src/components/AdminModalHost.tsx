@@ -1053,7 +1053,7 @@ export default function AdminDashboard() {
                 <div key={`${item.media_type || 'item'}-${item.id}`} className="bg-zinc-900 border border-zinc-800 p-3 rounded-xl flex items-center justify-between gap-2">
                   <div className="flex items-center gap-3 min-w-0">
                     <img
-                      src={item.poster_path ? `https://image.tmdb.org/t/p/w92${item.poster_path}` : 'https://via.placeholder.com/92x138'\}
+                      src={item.poster_path ? `https://image.tmdb.org/t/p/w92${item.poster_path}` : 'https://via.placeholder.com/92x138'}
                       alt={item.title || item.name || 'Poster'}
                       className="w-10 h-14 object-cover rounded-lg shrink-0"
                     />
