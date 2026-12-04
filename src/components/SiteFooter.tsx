@@ -17,7 +17,7 @@ return (
           <span className="text-white font-black tracking-wide text-base">FTVISION</span>
         </div>
         <p className="text-xs text-slate-400 max-w-2xl leading-relaxed">
-          منصة عرض وفهرسة معلومات الأفلام والمسلسلات والأنمي. لا تستضيف Shira أي ملفات فيديو على خوادمها الخاصة، وتعتمد على واجهات ومصادر خارجية لعرض البيانات والروابط.
+          منصة عرض وفهرسة معلومات الأفلام والمسلسلات والأنمي. لا تستضيف FTVision أي ملفات فيديو على خوادمها الخاصة، وتعتمد على واجهات ومصادر خارجية لعرض البيانات والروابط.
         </p>
       </div>
 
@@ -66,7 +66,7 @@ return (
 
       <div className="text-xs text-slate-400 text-right md:text-left space-y-0.5">
         <p>
-          © {new Date().getFullYear()} <span className="text-white font-bold">Shira</span> — جميع الحقوق محفوظة للمنصة.
+          © {new Date().getFullYear()} <span className="text-white font-bold">FTVision</span> — جميع الحقوق محفوظة للمنصة.
         </p>
         <p className="text-[11px] text-slate-500">
           باستخدامك للمنصة فإنك توافق على البنود القانونية وسياسة الاستخدام المعلنة.

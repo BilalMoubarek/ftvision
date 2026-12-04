@@ -34,26 +34,26 @@ export async function generateMetadata({ params }: PageProps): Promise<Metadata>
   const details = await tmdb.getDetails(mediaType, id);
 
   if (!details) {
-    return { title: 'Shira - مشاهدة أونلاين' };
+    return { title: 'FTVision - مشاهدة أونلاين' };
   }
 
   const title = details.title || details.name;
-  const description = details.overview || 'شاهد الآن بجودة عالية على Shira';
+  const description = details.overview || 'شاهد الآن بجودة عالية على FTVision';
   const posterUrl = details.poster_path
     ? `https://image.tmdb.org/t/p/w500${details.poster_path}`
     : 'https://via.placeholder.com/500x750';
 
   return {
-    title: `${title} - مشاهدة أونلاين | Shira`,
+    title: `${title} - مشاهدة أونلاين | FTVision`,
     description,
     openGraph: {
-      title: `${title} | Shira`,
+      title: `${title} | FTVision`,
       description,
       images: [{ url: posterUrl }],
     },
     twitter: {
       card: 'summary_large_image',
-      title: `${title} | Shira`,
+      title: `${title} | FTVision`,
       description,
       images: [posterUrl],
     },
@@ -97,7 +97,7 @@ export default async function WatchPage({ params }: PageProps) {
 
             <div className="flex flex-wrap items-center gap-2">
               <TrailerModal videos={details.videos?.results} />
-              <ShareModal title={title || "Shira"} />
+              <ShareModal title={title || "FTVision"} />
               <WatchlistButton item={{ id, mediaType, title, poster_path: details.poster_path, vote_average: details.vote_average }} />
             </div>
           </div>

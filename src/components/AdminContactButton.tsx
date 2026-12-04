@@ -70,10 +70,10 @@ useEffect(() => {
 setSettings(getStoredContactSettings());
 const sync = () => setSettings(getStoredContactSettings());
 window.addEventListener('storage', sync);
-window.addEventListener('Shira-contact-updated', sync);
+window.addEventListener('FTVision-contact-updated', sync);
 return () => {
   window.removeEventListener('storage', sync);
-  window.removeEventListener('Shira-contact-updated', sync);
+  window.removeEventListener('FTVision-contact-updated', sync);
 };
 }, []);
 
@@ -104,7 +104,7 @@ const entry: VisitorMessage = {
 };
 
 window.localStorage.setItem(MESSAGES_STORAGE_KEY, JSON.stringify([entry, ...current]));
-window.dispatchEvent(new Event('Shira-messages-updated'));
+window.dispatchEvent(new Event('FTVision-messages-updated'));
 setMessage('');
 setSent(true);
 setTimeout(() => {

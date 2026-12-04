@@ -1,7 +1,7 @@
 export default function CookiesPage() {
 return (
 <main className="max-w-4xl mx-auto px-4 py-12 text-white space-y-6" dir="rtl">
-  <h1 className="text-2xl font-black text-orange-400">ملفات تعريف الارتباط — Shira</h1>
+  <h1 className="text-2xl font-black text-orange-400">ملفات تعريف الارتباط — FTVision</h1>
   <p className="text-sm text-slate-300 leading-7">
     تعتمد المنصة على ملفات تعريف الارتباط والتخزين المحلي في المتصفح لتحسين سرعة الاستجابة وحفظ تفضيلات العرض.
   </p>

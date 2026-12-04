@@ -70,7 +70,7 @@ export default function VideoPlayer({
 
       const updated = Array.isArray(current) ? [newReport, ...current] : [newReport];
       window.localStorage.setItem(storageKey, JSON.stringify(updated));
-      window.dispatchEvent(new Event("Shira-messages-updated"));
+      window.dispatchEvent(new Event("FTVision-messages-updated"));
 
       setReported(true);
       setTimeout(() => setReported(false), 3000);
@@ -87,7 +87,7 @@ export default function VideoPlayer({
           className="h-full w-full border-0"
           allowFullScreen
           allow="autoplay; encrypted-media; picture-in-picture"
-          title="Shira Player"
+          title="FTVision Player"
         />
       </div>
 

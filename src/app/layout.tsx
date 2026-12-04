@@ -17,7 +17,7 @@ export const viewport: Viewport = {
 };
 
 export const metadata = {
-  title: "Shira — أفلام، مسلسلات وأنمي",
+  title: "FTVision — أفلام، مسلسلات وأنمي",
   description: "منصة عرض وفهرسة معلومات الأفلام والمسلسلات والأنمي عبر واجهات ومصادر خارجية.",
   verification: {
     google: "LnYmxJBL5DqLXN_ogRXetBbbTn0YCVcmGVi1SDXh_MQ",
