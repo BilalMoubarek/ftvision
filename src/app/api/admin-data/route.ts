@@ -44,6 +44,8 @@ const reports = rRes.ok ? await rRes.json() : [];
 return NextResponse.json({
   health: Array.isArray(health) ? health : [],
   reports: Array.isArray(reports) ? reports : [],
+  healthStatus: hRes.status,
+  reportsStatus: rRes.status,
 });
 } catch (err) {
 console.error("Admin data API error:", err);
