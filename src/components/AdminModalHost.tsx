@@ -45,17 +45,8 @@ interface TmdbSearchItem {
   media_type?: string;
 }
 
-interface SupabaseServerHealth {
-  server_name: string;
-  stream_url?: string;
-  is_online: boolean;
-  status_code: number | null;
-  last_checked: string;
-}
-
 interface SupabaseServerReport {
   id: number;
-  server_name: string;
   media_type: string | null;
   media_id: string | null;
   season: number | null;
@@ -85,7 +76,6 @@ export default function AdminDashboard() {
   const [tmdbLoading, setTmdbLoading] = useState(false);
 
   const [serverPingMap, setServerPingMap] = useState<Record<string, { ok: boolean; ms: number } | "checking">>({});
-  const [supabaseHealth, setSupabaseHealth] = useState<SupabaseServerHealth[]>([]);
   const [supabaseReports, setSupabaseReports] = useState<SupabaseServerReport[]>([]);
   const [loadingSupabase, setLoadingSupabase] = useState(false);
 
@@ -527,7 +517,6 @@ export default function AdminDashboard() {
           <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-2">
             <span className="text-xs font-bold text-zinc-400">السيرفرات الحية (Supabase)</span>
             <div className="text-xl font-black text-emerald-400">
-              {supabaseHealth.filter((s) => s.is_online).length} / {supabaseHealth.length || 4} شغالة
             </div>
             <p className="text-[11px] text-zinc-500">مراقب مستمر من Nodaroo worker</p>
           </div>
@@ -539,7 +528,6 @@ export default function AdminDashboard() {
           <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <Server className="w-4 h-4 text-emerald-400" /> حالة السيرفرات الحية من Supabase (public.server_health)
               </h3>
               <button
                 type="button"
@@ -561,7 +549,6 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/60">
-                  {supabaseHealth.map((srv) => (
                     <tr key={srv.server_name}>
                       <td className="p-3 font-bold text-white">{srv.server_name}</td>
                       <td className="p-3">
@@ -579,10 +566,8 @@ export default function AdminDashboard() {
                       <td className="p-3 text-zinc-400">{srv.last_checked}</td>
                     </tr>
                   ))}
-                  {supabaseHealth.length === 0 && (
                     <tr>
                       <td className="p-4 text-zinc-500 text-center" colSpan={4}>
-                        لا توجد بيانات متاحة حالياً فـ server_health.
                       </td>
                     </tr>
                   )}
@@ -643,7 +628,7 @@ export default function AdminDashboard() {
           <div className="bg-zinc-900 border border-zinc-800 p-6 rounded-2xl space-y-4">
             <div className="flex items-center justify-between">
               <h3 className="text-sm font-bold text-white flex items-center gap-2">
-                <AlertTriangle className="w-4 h-4 text-amber-400" /> بلاغات السيرفرات المتوقفة (public.server_reports)
+                <AlertTriangle className="w-4 h-4 text-amber-400" /> بلاغات السيرفرات المتوقفة (public.reports)
               </h3>
               <button
                 type="button"

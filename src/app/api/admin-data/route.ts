@@ -29,11 +29,10 @@ const headers = {
 
 const [hRes, rRes] = await Promise.all([
   fetch(
-    `${supabaseUrl}/rest/v1/server_health?select=server_name,stream_url,is_online,status_code,last_checked&order=server_name.asc`,
     { headers, cache: "no-store" }
   ),
   fetch(
-    `${supabaseUrl}/rest/v1/server_reports?select=id,server_name,media_type,media_id,season,episode,reason,created_at&order=created_at.desc&limit=25`,
+    `${supabaseUrl}/rest/v1/reports?select=id,server_name,media_type,media_id,season,episode,reason,created_at&order=created_at.desc&limit=25`,
     { headers, cache: "no-store" }
   ),
 ]);

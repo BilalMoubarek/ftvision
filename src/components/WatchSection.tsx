@@ -88,7 +88,6 @@ async function loadHealth() {
   if (!SUPABASE_URL || !SUPABASE_KEY) return;
   try {
     const res = await fetch(
-      `${SUPABASE_URL.replace(/\/$/, "")}/rest/v1/server_health?select=server_name,is_online,status_code`,
       {
         headers: {
           apikey: SUPABASE_KEY,
@@ -166,7 +165,7 @@ const handleReportBroken = async () => {
 if (reportStatus === "sending") return;
 setReportStatus("sending");
 try {
-  const res = await fetch("/api/report-server", {
+  const res = await fetch("/api/report", {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({
