@@ -3,9 +3,17 @@ import { NextResponse } from "next/server";
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const { title, movieId, message, email } = body;
+    const title = body.title || body.server_name || "General Report";
+    const movieId = body.movieId ?? body.media_id ?? null;
+    const rawMessage = body.message || body.reason || "";
+    const extra = [
+      body.media_type ? `type:${body.media_type}` : "",
+      body.season ? `S${body.season}` : "",
+      body.episode ? `E${body.episode}` : "",
+    ].filter(Boolean).join(" ");
+    const message = [String(rawMessage).trim(), extra].filter(Boolean).join(" | ");
 
-    if (!message || !String(message).trim()) {
+    if (!message) {
       return NextResponse.json({ error: "Message is required" }, { status: 400 });
     }
 
@@ -26,10 +34,10 @@ export async function POST(req: Request) {
       },
       body: JSON.stringify([
         {
-          title: title || "General Report",
-          movie_id: movieId ? String(movieId) : null,
-          message: String(message).trim(),
-          user_email: email || null,
+          title: String(title),
+          movie_id: movieId !== null ? String(movieId) : null,
+          message,
+          user_email: body.email || null,
         },
       ]),
     });

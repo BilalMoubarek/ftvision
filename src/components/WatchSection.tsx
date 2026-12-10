@@ -85,57 +85,6 @@ useEffect(() => {
 let active = true;
 
 async function loadHealth() {
-  if (!SUPABASE_URL || !SUPABASE_KEY) return;
-  try {
-    const res = await fetch(
-      {
-        headers: {
-          apikey: SUPABASE_KEY,
-          Authorization: `Bearer ${SUPABASE_KEY}`,
-        },
-        cache: "no-store",
-      }
-    );
-
-    if (!res.ok || !active) return;
-
-    const data = await res.json();
-    const map: ServerHealthState = {};
-    if (Array.isArray(data)) {
-      data.forEach(
-        (row: {
-          server_name?: string;
-          is_online?: boolean;
-          status_code?: number | null;
-        }) => {
-          if (row.server_name) {
-            map[row.server_name.toLowerCase()] = {
-              is_online: Boolean(row.is_online),
-              status_code: row.status_code ?? null,
-            };
-          }
-        }
-      );
-    }
-    setHealthData(map);
-
-    const defaultServer = SERVER_TEMPLATES[0];
-    const defaultHealth = map[defaultServer.name.toLowerCase()];
-    if (defaultHealth && !defaultHealth.is_online) {
-      const firstOnline = SERVER_TEMPLATES.find((s) => {
-        const h = map[s.name.toLowerCase()];
-        return h && h.is_online;
-      });
-      if (firstOnline) {
-        setSelectedServerName(firstOnline.name);
-        setAutoSwitchNotice(
-          `تم التبديل تلقائيًا من ${defaultServer.name} إلى ${firstOnline.name} لأن السيرفر الأول متوقف حاليًا.`
-        );
-      }
-    }
-  } catch (err) {
-    console.error("Failed to load server health from Supabase:", err);
-  }
 }
 
 loadHealth();

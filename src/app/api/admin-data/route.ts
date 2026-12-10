@@ -1,56 +1,39 @@
 import { NextResponse } from "next/server";
 
-export const runtime = "nodejs";
-
 export async function GET() {
-try {
-const supabaseUrl = (
-  process.env.NEXT_PUBLIC_SUPABASE_URL ||
-  process.env.SUPABASE_URL ||
-  ""
-).replace(/\/$/, "");
-const supabaseKey =
-  process.env.SUPABASE_SERVICE_ROLE_KEY ||
-  process.env.SUPABASE_SECRET_KEY ||
-  process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-  "";
+  const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
+  const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
-if (!supabaseUrl || !supabaseKey) {
-  return NextResponse.json(
-    { error: "Missing Supabase server configuration", health: [], reports: [] },
-    { status: 500 }
-  );
-}
+  if (!supabaseUrl || !supabaseKey) {
+    return NextResponse.json(
+      { health: [], reports: [], healthStatus: 500, reportsStatus: 500 },
+      { status: 500 }
+    );
+  }
 
-const headers = {
-  apikey: supabaseKey,
-  Authorization: `Bearer ${supabaseKey}`,
-};
+  try {
+    const reportsRes = await fetch(
+      `${supabaseUrl.replace(/\/$/, "")}/rest/v1/reports?select=*&order=created_at.desc&limit=25`,
+      {
+        headers: {
+          apikey: supabaseKey,
+          Authorization: `Bearer ${supabaseKey}`,
+        },
+        cache: "no-store",
+      }
+    );
 
-const [hRes, rRes] = await Promise.all([
-  fetch(
-    { headers, cache: "no-store" }
-  ),
-  fetch(
-    `${supabaseUrl}/rest/v1/reports?select=id,server_name,media_type,media_id,season,episode,reason,created_at&order=created_at.desc&limit=25`,
-    { headers, cache: "no-store" }
-  ),
-]);
-
-const health = hRes.ok ? await hRes.json() : [];
-const reports = rRes.ok ? await rRes.json() : [];
-
-return NextResponse.json({
-  health: Array.isArray(health) ? health : [],
-  reports: Array.isArray(reports) ? reports : [],
-  healthStatus: hRes.status,
-  reportsStatus: rRes.status,
-});
-} catch (err) {
-console.error("Admin data API error:", err);
-return NextResponse.json(
-  { error: "Failed to load admin data", health: [], reports: [] },
-  { status: 500 }
-);
-}
+    const reports = reportsRes.ok ? await reportsRes.json() : [];
+    return NextResponse.json({
+      health: [],
+      reports: Array.isArray(reports) ? reports : [],
+      healthStatus: 200,
+      reportsStatus: reportsRes.status,
+    });
+  } catch {
+    return NextResponse.json(
+      { health: [], reports: [], healthStatus: 500, reportsStatus: 500 },
+      { status: 500 }
+    );
+  }
 }

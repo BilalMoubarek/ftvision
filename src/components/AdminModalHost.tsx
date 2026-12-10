@@ -46,6 +46,10 @@ interface TmdbSearchItem {
 }
 
 interface SupabaseServerReport {
+  title?: string;
+  message?: string;
+  movie_id?: string;
+  user_email?: string;
   id: number;
   media_type: string | null;
   media_id: string | null;
@@ -85,7 +89,6 @@ export default function AdminDashboard() {
       const res = await fetch("/api/admin-data", { cache: "no-store" });
       if (res.ok) {
         const data = await res.json();
-        if (Array.isArray(data?.health)) setSupabaseHealth(data.health);
         if (Array.isArray(data?.reports)) setSupabaseReports(data.reports);
       }
     } catch (err) {
@@ -549,29 +552,7 @@ export default function AdminDashboard() {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-zinc-800/60">
-                    <tr key={srv.server_name}>
-                      <td className="p-3 font-bold text-white">{srv.server_name}</td>
-                      <td className="p-3">
-                        <span
-                          className={`px-2.5 py-1 rounded-full text-[10px] font-black ${
-                            srv.is_online
-                              ? 'bg-emerald-500/20 text-emerald-300'
-                              : 'bg-rose-500/20 text-rose-300'
-                          }`}
-                        >
-                          {srv.is_online ? 'ONLINE' : 'OFFLINE'}
-                        </span>
-                      </td>
-                      <td className="p-3 text-zinc-300">{srv.status_code ?? 'NULL'}</td>
-                      <td className="p-3 text-zinc-400">{srv.last_checked}</td>
-                    </tr>
-                  ))}
-                    <tr>
-                      <td className="p-4 text-zinc-500 text-center" colSpan={4}>
-                      </td>
-                    </tr>
-                  )}
-                </tbody>
+                    </tbody>
               </table>
             </div>
           </div>
@@ -648,7 +629,7 @@ export default function AdminDashboard() {
                 {supabaseReports.map((rep) => (
                   <div key={rep.id} className="p-3 bg-zinc-950 rounded-xl border border-zinc-800 flex items-center justify-between gap-3 text-xs">
                     <div>
-                      <span className="font-bold text-red-400">{rep.server_name}</span>
+                      <span className="font-bold text-red-400">{rep.title}</span>
                       <span className="text-zinc-400 mx-2">•</span>
                       <span className="text-zinc-200">
                         {rep.media_type || '-'} / {rep.media_id || '-'}
