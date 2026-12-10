@@ -195,7 +195,7 @@ return (
 
         return (
           <button
-            key={server.name}{isOutOfService ? " — خارج الخدمة" : ""}
+            key={server.name}
             type="button"
             disabled={isOutOfService}
             onClick={() => {
@@ -216,7 +216,7 @@ return (
                   : "bg-rose-500 shadow-[0_0_8px_rgba(244,63,94,0.8)]"
               }`}
             />
-            {server.name}
+            {server.name}{isOutOfService ? " — خارج الخدمة" : ""}
           </button>
         );
       })}
