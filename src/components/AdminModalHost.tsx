@@ -98,25 +98,28 @@ const loadSupabaseData = useCallback(async () => {
   }, []);
 
   const updateServerStatus = async (
+    reportId: string | number | null | undefined,
     movieId: string | number | null | undefined,
     serverName: string | null | undefined,
     nextStatus: "disabled" | "resolved"
   ) => {
-    if (!serverName) return;
     const res = await fetch("/api/admin/reports/status", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
+        id: reportId ?? null,
         movie_id: movieId ? String(movieId) : null,
-        server_name: String(serverName),
+        server_name: serverName ? String(serverName) : null,
         status: nextStatus,
       }),
     });
     if (res.ok) {
       setSupabaseReports((prev: any[]) =>
         prev.map((item: any) =>
-          String(item?.movie_id ?? item?.media_id ?? "") === String(movieId) &&
-          String(item?.server_name ?? item?.title ?? "") === String(serverName)
+          (reportId && String(item?.id) === String(reportId)) ||
+          (movieId &&
+            String(item?.movie_id ?? item?.media_id ?? "") === String(movieId) &&
+            String(item?.server_name ?? item?.title ?? "") === String(serverName))
             ? { ...item, status: nextStatus }
             : item
         )
@@ -655,7 +658,10 @@ const loadSupabaseData = useCallback(async () => {
                 {supabaseReports.map((rep) => (
                   <div key={rep.id} className="p-3 bg-zinc-950 rounded-xl border border-zinc-800 flex items-center justify-between gap-3 text-xs">
                     <div>
-                      <span className="font-bold text-red-400">{rep.title}</span>
+                      <span className="font-bold text-red-400">{(rep as any).server_name || rep.title}</span>
+                      <span className={`ml-2 px-2 py-0.5 rounded text-[10px] font-bold ${(rep as any).status === "disabled" ? "bg-red-500/20 text-red-300" : (rep as any).status === "resolved" ? "bg-emerald-500/20 text-emerald-300" : "bg-amber-500/20 text-amber-300"}`}>
+                        {(rep as any).status === "disabled" ? "خارج الخدمة" : (rep as any).status === "resolved" ? "تم الإرجاع" : "بلاغ جديد"}
+                      </span>
                       <span className="text-zinc-400 mx-2">•</span>
                       <span className="text-zinc-200">
                         {rep.media_type || '-'} / {rep.media_id || '-'}
@@ -669,11 +675,7 @@ const loadSupabaseData = useCallback(async () => {
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => {
                           e.stopPropagation();
-                          void updateServerStatus(
-                            (rep as any).movie_id || rep.media_id,
-                            (rep as any).server_name || rep.title,
-                            "disabled"
-                          );
+                          void updateServerStatus(rep.id, (rep as any).movie_id || rep.media_id, (rep as any).server_name || rep.title, "disabled");
                         }}
                         className="relative z-10 pointer-events-auto px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 text-[11px] font-semibold cursor-pointer"
                       >
@@ -684,11 +686,7 @@ const loadSupabaseData = useCallback(async () => {
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => {
                           e.stopPropagation();
-                          void updateServerStatus(
-                            (rep as any).movie_id || rep.media_id,
-                            (rep as any).server_name || rep.title,
-                            "resolved"
-                          );
+                          void updateServerStatus(rep.id, (rep as any).movie_id || rep.media_id, (rep as any).server_name || rep.title, "resolved");
                         }}
                         className="relative z-10 pointer-events-auto px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold cursor-pointer"
                       >

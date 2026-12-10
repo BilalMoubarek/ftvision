@@ -3,19 +3,18 @@ import { NextResponse } from "next/server";
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const movieId = body.movie_id ?? body.movieId;
-    const serverName = body.server_name ?? body.serverName;
+    const reportId = body.id ?? body.report_id ?? null;
+    const movieId = body.movie_id ?? body.movieId ?? null;
+    const serverName = body.server_name ?? body.serverName ?? null;
     const nextStatus = body.status;
 
-    if (!movieId || !serverName || !["disabled", "resolved"].includes(nextStatus)) {
-      return NextResponse.json(
-        { error: "movie_id, server_name, and valid status (disabled | resolved) are required" },
-        { status: 400 }
-      );
+    if (!["disabled", "resolved", "new"].includes(nextStatus)) {
+      return NextResponse.json({ error: "Invalid status" }, { status: 400 });
     }
 
     const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim().replace(/\/$/, "");
     const apiKey = (
+      process.env.SUPABASE_SERVICE_ROLE_KEY ||
       process.env.SUPABASE_SECRET_KEY ||
       process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
       ""
@@ -25,11 +24,18 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Missing Supabase env vars" }, { status: 500 });
     }
 
-    const filterUrl =
-      `${supabaseUrl}/rest/v1/reports?movie_id=eq.${encodeURIComponent(String(movieId))}` +
-      `&server_name=eq.${encodeURIComponent(String(serverName))}`;
+    const filters: string[] = [];
+    if (movieId && movieId !== "null" && movieId !== "undefined") {
+      filters.push(`movie_id=eq.${encodeURIComponent(String(movieId))}`);
+      if (serverName) filters.push(`server_name=eq.${encodeURIComponent(String(serverName))}`);
+    } else if (reportId) {
+      filters.push(`id=eq.${encodeURIComponent(String(reportId))}`);
+    } else if (serverName) {
+      filters.push(`server_name=eq.${encodeURIComponent(String(serverName))}`);
+    }
 
-    const res = await fetch(filterUrl, {
+    const patchUrl = `${supabaseUrl}/rest/v1/reports?${filters.join("&")}`;
+    const res = await fetch(patchUrl, {
       method: "PATCH",
       headers: {
         apikey: apiKey,
@@ -42,7 +48,7 @@ export async function POST(req: Request) {
 
     const rawText = await res.text();
     if (!res.ok) {
-      return NextResponse.json({ error: rawText || "Failed to update status" }, { status: 500 });
+      return NextResponse.json({ error: rawText || "PATCH failed" }, { status: 500 });
     }
 
     return NextResponse.json({ ok: true, updated: rawText ? JSON.parse(rawText) : [] });
