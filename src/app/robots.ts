@@ -1,7 +1,7 @@
 import type { MetadataRoute } from 'next';
 
 export default function robots(): MetadataRoute.Robots {
-const baseUrl = 'https://ftvision-cinema.vercel.app';
+const baseUrl = 'https://ftvision.cv';
 return {
 rules: {
   userAgent: '*',

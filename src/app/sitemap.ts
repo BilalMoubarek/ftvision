@@ -1,7 +1,7 @@
 import { MetadataRoute } from 'next';
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-const baseUrl = 'https://ftvision-cinema.vercel.app';
+const baseUrl = 'https://ftvision.cv';
 
 const routes = ['', '/privacy', '/terms', '/cookies', '/dmca'].map((route) => ({
 url: `${baseUrl}${route}`,
