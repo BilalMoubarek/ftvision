@@ -666,27 +666,31 @@ const loadSupabaseData = useCallback(async () => {
                     <div className="flex items-center gap-2 shrink-0">
                       <button
                         type="button"
-                        onClick={() =>
-                          updateServerStatus(
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void updateServerStatus(
                             (rep as any).movie_id || rep.media_id,
                             (rep as any).server_name || rep.title,
                             "disabled"
-                          )
-                        }
-                        className="px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 text-[11px] font-semibold cursor-pointer"
+                          );
+                        }}
+                        className="relative z-10 pointer-events-auto px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 text-[11px] font-semibold cursor-pointer"
                       >
                         خارج الخدمة
                       </button>
                       <button
                         type="button"
-                        onClick={() =>
-                          updateServerStatus(
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void updateServerStatus(
                             (rep as any).movie_id || rep.media_id,
                             (rep as any).server_name || rep.title,
                             "resolved"
-                          )
-                        }
-                        className="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold cursor-pointer"
+                          );
+                        }}
+                        className="relative z-10 pointer-events-auto px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold cursor-pointer"
                       >
                         إرجاع للخدمة
                       </button>
