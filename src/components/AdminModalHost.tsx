@@ -82,8 +82,7 @@ export default function AdminDashboard() {
   const [serverPingMap, setServerPingMap] = useState<Record<string, { ok: boolean; ms: number } | "checking">>({});
   const [supabaseReports, setSupabaseReports] = useState<SupabaseServerReport[]>([]);
   const [loadingSupabase, setLoadingSupabase] = useState(false);
-
-  const loadSupabaseData = useCallback(async () => {
+const loadSupabaseData = useCallback(async () => {
     setLoadingSupabase(true);
     try {
       const res = await fetch("/api/admin-data", { cache: "no-store" });
@@ -97,6 +96,33 @@ export default function AdminDashboard() {
       setLoadingSupabase(false);
     }
   }, []);
+
+  const updateServerStatus = async (
+    movieId: string | number | null | undefined,
+    serverName: string | null | undefined,
+    nextStatus: "disabled" | "resolved"
+  ) => {
+    if (!movieId || !serverName) return;
+    const res = await fetch("/api/admin/reports/status", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        movie_id: String(movieId),
+        server_name: String(serverName),
+        status: nextStatus,
+      }),
+    });
+    if (res.ok) {
+      setSupabaseReports((prev: any[]) =>
+        prev.map((item: any) =>
+          String(item?.movie_id ?? item?.media_id ?? "") === String(movieId) &&
+          String(item?.server_name ?? item?.title ?? "") === String(serverName)
+            ? { ...item, status: nextStatus }
+            : item
+        )
+      );
+    }
+  };
 
   const handleCheckServers = async () => {
     const nextChecking: Record<string, { ok: boolean; ms: number } | "checking"> = {};
@@ -637,7 +663,35 @@ export default function AdminDashboard() {
                       </span>
                       <p className="text-[11px] text-zinc-400 mt-0.5">{rep.reason || 'User reported issue'}</p>
                     </div>
-                    <span className="text-[10px] text-zinc-500 shrink-0">{rep.created_at}</span>
+                    <div className="flex items-center gap-2 shrink-0">
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateServerStatus(
+                            (rep as any).movie_id || rep.media_id,
+                            (rep as any).server_name || rep.title,
+                            "disabled"
+                          )
+                        }
+                        className="px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 text-[11px] font-semibold cursor-pointer"
+                      >
+                        خارج الخدمة
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() =>
+                          updateServerStatus(
+                            (rep as any).movie_id || rep.media_id,
+                            (rep as any).server_name || rep.title,
+                            "resolved"
+                          )
+                        }
+                        className="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold cursor-pointer"
+                      >
+                        إرجاع للخدمة
+                      </button>
+                      <span className="text-[10px] text-zinc-500">{rep.created_at}</span>
+                    </div>
                   </div>
                 ))}
               </div>
