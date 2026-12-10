@@ -6,14 +6,14 @@ export async function GET() {
 
   if (!supabaseUrl || !supabaseKey) {
     return NextResponse.json(
-      { health: [], reports: [], healthStatus: 500, reportsStatus: 500 },
+      { health: [], reports: [], healthStatus: 200, reportsStatus: 500 },
       { status: 500 }
     );
   }
 
   try {
     const reportsRes = await fetch(
-      `${supabaseUrl.replace(/\/$/, "")}/rest/v1/reports?select=*&order=created_at.desc&limit=25`,
+      `${supabaseUrl.replace(/\/$/, "")}/rest/v1/reports?select=*&order=created_at.desc&limit=50`,
       {
         headers: {
           apikey: supabaseKey,

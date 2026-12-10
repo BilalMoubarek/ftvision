@@ -3,25 +3,21 @@ import { NextResponse } from "next/server";
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const title = body.title || body.server_name || "General Report";
+    const title = body.title || body.server_name || "Server Report";
     const movieId = body.movieId ?? body.media_id ?? null;
-    const rawMessage = body.message || body.reason || "";
-    const extra = [
+    const reasonOrMsg = body.message || body.reason || "Broken stream report";
+    const meta = [
       body.media_type ? `type:${body.media_type}` : "",
       body.season ? `S${body.season}` : "",
       body.episode ? `E${body.episode}` : "",
     ].filter(Boolean).join(" ");
-    const message = [String(rawMessage).trim(), extra].filter(Boolean).join(" | ");
-
-    if (!message) {
-      return NextResponse.json({ error: "Message is required" }, { status: 400 });
-    }
+    const message = [String(reasonOrMsg).trim(), meta].filter(Boolean).join(" | ");
 
     const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
     const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
 
     if (!supabaseUrl || !supabaseKey) {
-      return NextResponse.json({ error: "Missing Supabase config" }, { status: 500 });
+      return NextResponse.json({ error: "Missing Supabase env vars" }, { status: 500 });
     }
 
     const res = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/reports`, {
@@ -35,9 +31,9 @@ export async function POST(req: Request) {
       body: JSON.stringify([
         {
           title: String(title),
-          movie_id: movieId !== null ? String(movieId) : null,
+          movie_id: movieId !== null && movieId !== undefined ? String(movieId) : null,
           message,
-          user_email: body.email || null,
+          user_email: body.email || body.user_email || null,
         },
       ]),
     });
