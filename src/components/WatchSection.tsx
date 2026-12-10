@@ -129,15 +129,7 @@ try {
   });
   if (!res.ok) throw new Error("Request failed");
   setReportStatus("sent");
-      setDisabledServerNames((prev) => {
-        const next = Array.from(new Set([...prev, activeTemplate.name]));
-        const healthy = SERVER_TEMPLATES.find((s) => !next.includes(s.name));
-        if (healthy && healthy.name !== activeTemplate.name) {
-          setSelectedServerName(healthy.name);
-          setAutoSwitchNotice(`تم تحويلك إلى ${healthy.name} لأن ${activeTemplate.name} خارج الخدمة في هذا العمل.`);
-        }
-        return next;
-      });
+      
 } catch {
   setReportStatus("error");
 }

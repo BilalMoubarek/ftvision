@@ -3,7 +3,8 @@ import { NextResponse } from "next/server";
 export async function POST(req: Request) {
   try {
     const body = await req.json();
-    const title = body.title || body.server_name || "Server Report";
+    const title = body.title || "Server Report";
+    const serverName = body.server_name || body.serverName || body.title || null;
     const movieId = body.movieId ?? body.media_id ?? null;
     const reasonOrMsg = body.message || body.reason || "Broken stream report";
     const meta = [
@@ -23,10 +24,7 @@ export async function POST(req: Request) {
     ).trim();
 
     if (!supabaseUrl || !apiKey) {
-      return NextResponse.json(
-        { error: "Missing NEXT_PUBLIC_SUPABASE_URL or Supabase key" },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: "Missing Supabase env vars" }, { status: 500 });
     }
 
     const res = await fetch(`${supabaseUrl}/rest/v1/reports`, {
@@ -40,6 +38,7 @@ export async function POST(req: Request) {
       body: JSON.stringify([
         {
           title: String(title),
+          server_name: serverName ? String(serverName) : null,
           movie_id: movieId !== null && movieId !== undefined ? String(movieId) : null,
           message,
           user_email: body.email || body.user_email || null,
@@ -50,13 +49,10 @@ export async function POST(req: Request) {
 
     const rawText = await res.text();
     if (!res.ok) {
-      return NextResponse.json(
-        { error: rawText || `Supabase REST error (${res.status})` },
-        { status: 500 }
-      );
+      return NextResponse.json({ error: rawText || "Supabase error" }, { status: 500 });
     }
 
-    return NextResponse.json({ ok: true, data: rawText ? JSON.parse(rawText) : null });
+    return NextResponse.json({ ok: true });
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || "Server error" }, { status: 500 });
   }
