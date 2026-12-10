@@ -71,7 +71,8 @@ const [season, setSeason] = useState<number>(initialSeason);
 const [episode, setEpisode] = useState<number>(1);
 const [healthData, setHealthData] = useState<ServerHealthState>({});
 const [autoSwitchNotice, setAutoSwitchNotice] = useState<string>("");
-const [reportStatus, setReportStatus] = useState<
+const [disabledServerNames, setDisabledServerNames] = useState<string[]>([]);
+  const [reportStatus, setReportStatus] = useState<
 "idle" | "sending" | "sent" | "error"
 >("idle");
 
@@ -128,6 +129,15 @@ try {
   });
   if (!res.ok) throw new Error("Request failed");
   setReportStatus("sent");
+      setDisabledServerNames((prev) => {
+        const next = Array.from(new Set([...prev, activeTemplate.name]));
+        const healthy = SERVER_TEMPLATES.find((s) => !next.includes(s.name));
+        if (healthy && healthy.name !== activeTemplate.name) {
+          setSelectedServerName(healthy.name);
+          setAutoSwitchNotice(`تم تحويلك إلى ${healthy.name} لأن ${activeTemplate.name} خارج الخدمة في هذا العمل.`);
+        }
+        return next;
+      });
 } catch {
   setReportStatus("error");
 }
@@ -181,12 +191,15 @@ return (
         const info = healthData[server.name.toLowerCase()];
         const isOnline = info ? info.is_online : true;
         const isSelected = activeTemplate.name === server.name;
+            const isOutOfService = disabledServerNames.includes(server.name);
 
         return (
           <button
-            key={server.name}
+            key={server.name}{isOutOfService ? " — خارج الخدمة" : ""}
             type="button"
+            disabled={isOutOfService}
             onClick={() => {
+              if (isOutOfService) return;
               setSelectedServerName(server.name);
               setReportStatus("idle");
             }}
