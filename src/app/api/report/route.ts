@@ -10,23 +10,32 @@ export async function POST(req: Request) {
       body.media_type ? `type:${body.media_type}` : "",
       body.season ? `S${body.season}` : "",
       body.episode ? `E${body.episode}` : "",
-    ].filter(Boolean).join(" ");
+    ]
+      .filter(Boolean)
+      .join(" ");
     const message = [String(reasonOrMsg).trim(), meta].filter(Boolean).join(" | ");
 
-    const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL;
-    const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+    const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim().replace(/\/$/, "");
+    const apiKey = (
+      process.env.SUPABASE_SECRET_KEY ||
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+      ""
+    ).trim();
 
-    if (!supabaseUrl || !supabaseKey) {
-      return NextResponse.json({ error: "Missing Supabase env vars" }, { status: 500 });
+    if (!supabaseUrl || !apiKey) {
+      return NextResponse.json(
+        { error: "Missing NEXT_PUBLIC_SUPABASE_URL or Supabase key" },
+        { status: 500 }
+      );
     }
 
-    const res = await fetch(`${supabaseUrl.replace(/\/$/, "")}/rest/v1/reports`, {
+    const res = await fetch(`${supabaseUrl}/rest/v1/reports`, {
       method: "POST",
       headers: {
-        apikey: supabaseKey,
-        Authorization: `Bearer ${supabaseKey}`,
+        apikey: apiKey,
+        Authorization: `Bearer ${apiKey}`,
         "Content-Type": "application/json",
-        Prefer: "return=minimal",
+        Prefer: "return=representation",
       },
       body: JSON.stringify([
         {
@@ -34,16 +43,20 @@ export async function POST(req: Request) {
           movie_id: movieId !== null && movieId !== undefined ? String(movieId) : null,
           message,
           user_email: body.email || body.user_email || null,
+          status: "new",
         },
       ]),
     });
 
+    const rawText = await res.text();
     if (!res.ok) {
-      const errText = await res.text();
-      return NextResponse.json({ error: errText || "Supabase insert failed" }, { status: 500 });
+      return NextResponse.json(
+        { error: rawText || `Supabase REST error (${res.status})` },
+        { status: 500 }
+      );
     }
 
-    return NextResponse.json({ ok: true });
+    return NextResponse.json({ ok: true, data: rawText ? JSON.parse(rawText) : null });
   } catch (err: any) {
     return NextResponse.json({ error: err?.message || "Server error" }, { status: 500 });
   }
