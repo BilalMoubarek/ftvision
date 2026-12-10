@@ -102,12 +102,12 @@ const loadSupabaseData = useCallback(async () => {
     serverName: string | null | undefined,
     nextStatus: "disabled" | "resolved"
   ) => {
-    if (!movieId || !serverName) return;
+    if (!serverName) return;
     const res = await fetch("/api/admin/reports/status", {
       method: "POST",
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
-        movie_id: String(movieId),
+        movie_id: movieId ? String(movieId) : null,
         server_name: String(serverName),
         status: nextStatus,
       }),
