@@ -1,58 +1,66 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
+import { createClient } from "@supabase/supabase-js";
 
-export async function POST(req: Request) {
+export const dynamic = "force-dynamic";
+
+function getSupabaseClient() {
+  const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim().replace(/\/$/, "");
+  const supabaseKey = (
+    process.env.SUPABASE_SERVICE_ROLE_KEY ||
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
+    ""
+  ).trim();
+
+  if (!supabaseUrl || !supabaseKey) {
+    return null;
+  }
+
+  return createClient(supabaseUrl, supabaseKey, {
+    auth: { persistSession: false },
+  });
+}
+
+export async function POST(req: NextRequest) {
   try {
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      return NextResponse.json(
+        { error: "Missing Supabase URL or key in environment" },
+        { status: 500 }
+      );
+    }
+
     const body = await req.json();
-    const reportId = body.id ?? body.report_id ?? null;
-    const movieId = body.movie_id ?? body.movieId ?? null;
-    const serverName = body.server_name ?? body.serverName ?? null;
-    const nextStatus = body.status;
+    const { id, movieId, serverName, status } = body;
 
-    if (!["disabled", "resolved", "new"].includes(nextStatus)) {
-      return NextResponse.json({ error: "Invalid status" }, { status: 400 });
+    if (!status || (!id && (!movieId || !serverName))) {
+      return NextResponse.json(
+        { error: "Missing required fields (id or movieId + serverName + status)" },
+        { status: 400 }
+      );
     }
 
-    const supabaseUrl = (process.env.NEXT_PUBLIC_SUPABASE_URL || "").trim().replace(/\/$/, "");
-    const apiKey = (
-      process.env.SUPABASE_SERVICE_ROLE_KEY ||
-      process.env.SUPABASE_SECRET_KEY ||
-      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ||
-      ""
-    ).trim();
+    let query = supabase
+      .from("reports")
+      .update({ status, updated_at: new Date().toISOString() });
 
-    if (!supabaseUrl || !apiKey) {
-      return NextResponse.json({ error: "Missing Supabase env vars" }, { status: 500 });
+    if (id) {
+      query = query.eq("id", id);
+    } else {
+      query = query.eq("movie_id", String(movieId)).eq("server_name", serverName);
     }
 
-    const filters: string[] = [];
-    if (movieId && movieId !== "null" && movieId !== "undefined") {
-      filters.push(`movie_id=eq.${encodeURIComponent(String(movieId))}`);
-      if (serverName) filters.push(`server_name=eq.${encodeURIComponent(String(serverName))}`);
-    } else if (reportId) {
-      filters.push(`id=eq.${encodeURIComponent(String(reportId))}`);
-    } else if (serverName) {
-      filters.push(`server_name=eq.${encodeURIComponent(String(serverName))}`);
+    const { data, error } = await query.select();
+
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
     }
 
-    const patchUrl = `${supabaseUrl}/rest/v1/reports?${filters.join("&")}`;
-    const res = await fetch(patchUrl, {
-      method: "PATCH",
-      headers: {
-        apikey: apiKey,
-        Authorization: `Bearer ${apiKey}`,
-        "Content-Type": "application/json",
-        Prefer: "return=representation",
-      },
-      body: JSON.stringify({ status: nextStatus }),
-    });
-
-    const rawText = await res.text();
-    if (!res.ok) {
-      return NextResponse.json({ error: rawText || "PATCH failed" }, { status: 500 });
-    }
-
-    return NextResponse.json({ ok: true, updated: rawText ? JSON.parse(rawText) : [] });
+    return NextResponse.json({ ok: true, updated: data ?? [] });
   } catch (err: any) {
-    return NextResponse.json({ error: err?.message || "Server error" }, { status: 500 });
+    return NextResponse.json(
+      { error: err?.message || "Unexpected server error" },
+      { status: 500 }
+    );
   }
 }

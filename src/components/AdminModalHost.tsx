@@ -36,6 +36,7 @@ import {
   getStoredContactSettings,
   getStoredVisitorMessages,
 } from '@/components/AdminContactButton';
+import { runServerStatusUpdate } from "@/lib/handleServerStatus";
 
 interface TmdbSearchItem {
   id: number;
@@ -81,6 +82,7 @@ export default function AdminDashboard() {
 
   const [serverPingMap, setServerPingMap] = useState<Record<string, { ok: boolean; ms: number } | "checking">>({});
   const [supabaseReports, setSupabaseReports] = useState<SupabaseServerReport[]>([]);
+  const [updatingReportId, setUpdatingReportId] = useState<string | null>(null);
   const [loadingSupabase, setLoadingSupabase] = useState(false);
 const loadSupabaseData = useCallback(async () => {
     setLoadingSupabase(true);
@@ -675,7 +677,7 @@ const loadSupabaseData = useCallback(async () => {
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => {
                           e.stopPropagation();
-                          void updateServerStatus(rep.id, (rep as any).movie_id || rep.media_id, (rep as any).server_name || rep.title, "disabled");
+                          void runServerStatusUpdate({ report: { ...(rep as any), movie_id: (rep as any).movie_id || rep.media_id, server_name: (rep as any).server_name || rep.title }, nextStatus: "disabled", setSupabaseReports: setSupabaseReports as any, setUpdatingReportId });
                         }}
                         className="relative z-10 pointer-events-auto px-2.5 py-1 rounded-lg bg-red-600/20 hover:bg-red-600/30 text-red-300 border border-red-500/30 text-[11px] font-semibold cursor-pointer"
                       >
@@ -686,7 +688,7 @@ const loadSupabaseData = useCallback(async () => {
                         onPointerDown={(e) => e.stopPropagation()}
                         onClick={(e) => {
                           e.stopPropagation();
-                          void updateServerStatus(rep.id, (rep as any).movie_id || rep.media_id, (rep as any).server_name || rep.title, "resolved");
+                          void runServerStatusUpdate({ report: { ...(rep as any), movie_id: (rep as any).movie_id || rep.media_id, server_name: (rep as any).server_name || rep.title }, nextStatus: "resolved", setSupabaseReports: setSupabaseReports as any, setUpdatingReportId });
                         }}
                         className="relative z-10 pointer-events-auto px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold cursor-pointer"
                       >

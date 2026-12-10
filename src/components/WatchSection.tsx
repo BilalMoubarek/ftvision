@@ -1,6 +1,7 @@
 "use client";
 
 import React, { useEffect, useMemo, useState } from "react";
+import { fetchDisabledServersForMedia, filterDisabledServers } from "@/lib/watchServerFilter";
 
 export interface SeasonItem {
 id: number;
@@ -94,11 +95,25 @@ return () => {
 };
 }, []);
 
-const currentIndex = SERVER_TEMPLATES.findIndex(
+  const visibleServers = filterDisabledServers(
+    SERVER_TEMPLATES,
+    Array.from(new Set(typeof disabledServerNames !== "undefined" ? disabledServerNames : []))
+  );
+  const activePool = visibleServers.length > 0 ? visibleServers : SERVER_TEMPLATES;
+
+  useEffect(() => {
+    if (visibleServers.length === 0) return;
+    const exists = visibleServers.some((s: any) => s.name === selectedServerName);
+    if (!exists) {
+      setSelectedServerName(visibleServers[0].name);
+    }
+  }, [visibleServers, selectedServerName]);
+
+const currentIndex = activePool.findIndex(
 (s) => s.name === selectedServerName
 );
 const activeTemplate =
-currentIndex >= 0 ? SERVER_TEMPLATES[currentIndex] : SERVER_TEMPLATES[0];
+currentIndex >= 0 ? activePool[currentIndex] : activePool[0];
 
 const switchToNextServer = (reasonText?: string) => {
 const nextIdx =
@@ -179,7 +194,7 @@ return (
     </div>
 
     <div className="flex flex-wrap items-center gap-2">
-      {SERVER_TEMPLATES.map((server) => {
+      {visibleServers.map((server) => {
         const info = healthData[server.name.toLowerCase()];
         const isOnline = info ? info.is_online : true;
         const isSelected = activeTemplate.name === server.name;
