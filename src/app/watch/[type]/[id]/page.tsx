@@ -91,8 +91,8 @@ export default async function WatchPage({ params }: PageProps) {
       <WatchSection id={id} type={type} seasons={details.seasons} />
 
       {/* تفاصيل العمل وأزرار التحكم */}
-      <div className="bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 flex flex-col md:flex-row gap-8 items-start shadow-xl">
-        <div className="w-16 h-16 sm:w-20 sm:h-20 rounded-2xl bg-gradient-to-tr from-orange-600 via-orange-500 to-amber-400 flex items-center justify-center font-black text-white text-3xl shadow-xl shadow-orange-600/30 ring-1 ring-white/20 shrink-0">F</div>
+      <div className="relative overflow-hidden bg-slate-900 border border-slate-800 rounded-3xl p-6 md:p-8 flex flex-col md:flex-row gap-8 items-start shadow-xl" style={(details as any)?.backdrop_path ? { backgroundImage: `linear-gradient(to right, rgba(9, 9, 11, 0.94) 30%, rgba(9, 9, 11, 0.75) 68%, rgba(9, 9, 11, 0.90) 100%), url(https://image.tmdb.org/t/p/w1280${(details as any).backdrop_path})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined}>
+        <div className="w-16 h-16 sm:w-20 sm:h-20 relative overflow-hidden rounded-2xl bg-gradient-to-tr from-orange-600 via-orange-500 to-amber-400 flex items-center justify-center font-black text-white text-3xl shadow-xl shadow-orange-600/30 ring-1 ring-white/20 shrink-0" style={((m: any) => m?.backdrop_path ? { backgroundImage: `linear-gradient(to right, rgba(9, 9, 11, 0.94) 35%, rgba(9, 9, 11, 0.72) 70%, rgba(9, 9, 11, 0.88) 100%), url(https://image.tmdb.org/t/p/w1280${m.backdrop_path})`, backgroundSize: "cover", backgroundPosition: "center" } : undefined)(details)}>F</div>
 
         <div className="space-y-4 flex-1 w-full">
           <div className="flex flex-wrap items-center justify-between gap-4">
@@ -129,6 +129,7 @@ export default async function WatchPage({ params }: PageProps) {
 
           {details.overview && (
             <div className="space-y-1">
+              {(() => { return null; })()}
               <h3 className="text-sm font-bold text-slate-200">القصة:</h3>
               <p className="text-xs md:text-sm text-slate-400 leading-relaxed">
                 {details.overview}
