@@ -487,7 +487,6 @@ const loadSupabaseData = useCallback(async () => {
         ].map((tab) => {
           const Icon = tab.icon;
           const active = activeTab === tab.id;
-
           return (
             <button
               key={tab.id}
@@ -693,6 +692,40 @@ const loadSupabaseData = useCallback(async () => {
                         className="relative z-10 pointer-events-auto px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-300 border border-emerald-500/30 text-[11px] font-semibold cursor-pointer"
                       >
                         إرجاع للخدمة
+                      </button>
+                      <button
+                        type="button"
+                        onPointerDown={(e) => e.stopPropagation()}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          void (async () => {
+  try {
+    const sbUrl = typeof SUPABASE_URL === "string" && SUPABASE_URL ? SUPABASE_URL : (process.env.NEXT_PUBLIC_SUPABASE_URL || "");
+    const sbKey = typeof SUPABASE_KEY === "string" && SUPABASE_KEY ? SUPABASE_KEY : (process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "");
+    if (sbUrl && sbKey) {
+      const res = await fetch(`${sbUrl.replace(/\/+$/, "")}/rest/v1/reports?id=eq.${encodeURIComponent(String(rep.id))}`, {
+        method: "DELETE",
+        headers: {
+          apikey: sbKey,
+          Authorization: `Bearer ${sbKey}`,
+          "Content-Type": "application/json",
+          Prefer: "return=representation",
+        },
+      });
+      if (!res.ok) {
+        console.error("Failed to delete report:", res.status);
+        return;
+      }
+    }
+    setSupabaseReports((prev: any[]) => prev.filter((item) => String(item.id) !== String(rep.id)));
+  } catch (err) {
+    console.error("Delete report error:", err);
+  }
+})();
+                        }}
+                        className="relative z-10 pointer-events-auto px-2.5 py-1 rounded-lg bg-zinc-800 hover:bg-red-950/60 text-zinc-300 hover:text-red-300 border border-zinc-700 hover:border-red-500/30 text-[11px] font-semibold cursor-pointer"
+                      >
+                        حذف
                       </button>
                       <span className="text-[10px] text-zinc-500">{rep.created_at}</span>
                     </div>
