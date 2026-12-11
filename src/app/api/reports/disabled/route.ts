@@ -25,10 +25,6 @@ export async function GET(req: NextRequest) {
       ""
     ).trim();
 
-    if (!movieId) {
-      return NextResponse.json({ disabledServers: [] });
-    }
-
     const supabase = getSupabaseClient();
     if (!supabase) {
       return NextResponse.json({ disabledServers: [] });
@@ -36,7 +32,7 @@ export async function GET(req: NextRequest) {
 
     const { data, error } = await supabase
       .from("reports")
-      .select("server_name, title, status, movie_id, media_id")
+      .select("server_name, title, status, movie_id")
       .in("status", ["disabled", "out_of_service"]);
 
     if (error || !Array.isArray(data)) {
@@ -46,7 +42,10 @@ export async function GET(req: NextRequest) {
     const disabledServers = Array.from(
       new Set(
         data
-          .filter((row: any) => String(row.movie_id ?? row.media_id ?? "").trim() === movieId)
+          .filter((row: any) => {
+            const rowMovieId = String(row.movie_id ?? "").trim();
+            return !rowMovieId || (movieId && rowMovieId === movieId);
+          })
           .map((row: any) => String(row.server_name ?? row.title ?? "").trim())
           .filter(Boolean)
       )

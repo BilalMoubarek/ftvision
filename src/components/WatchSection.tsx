@@ -127,10 +127,10 @@ const activePool = visibleServers;
 >("idle");
 
 const currentIndex = activePool.findIndex(
-(s) => s.name === selectedServerName
-);
-const activeTemplate =
-currentIndex >= 0 ? activePool[currentIndex] : activePool[0];
+    (s) => s.name.trim().toLowerCase() === selectedServerName.trim().toLowerCase()
+  );
+  const activeTemplate =
+    currentIndex >= 0 ? activePool[currentIndex] : (activePool[0] || baseServersForMedia[0]);
 
 const switchToNextServer = (reasonText?: string) => {
   const pool = activePool.length > 0 ? activePool : SERVER_TEMPLATES;
@@ -203,7 +203,7 @@ return (
       </span>
       <div>
         <h2 className="text-lg font-bold tracking-wide">
-          السيرفر النشط: {activeTemplate.name}
+          {activePool.length > 0 ? `السيرفر النشط: ${activeTemplate.name}` : "لا يوجد سيرفر نشط حالياً (غير نشط)"}
         </h2>
         <p className="text-xs text-gray-400">
           حالة الشبكة: {activePool.length}/{baseServersForMedia.length} سيرفرات شغالة
