@@ -32,26 +32,26 @@ status_code: number | null;
 }
 
 const SERVER_TEMPLATES: ServerTemplate[] = [
-{
-name: "VidLink Pro",
-movieUrl: (id) => `https://vidlink.pro/movie/${id}`,
-tvUrl: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}`,
-},
-{
-name: "VidSrc ME",
-movieUrl: (id) => `https://vidsrc.me/embed/movie/${id}`,
-tvUrl: (id, s, e) => `https://vidsrc.me/embed/tv/${id}/${s}-${e}`,
-},
-{
-name: "VidSrc CC",
-movieUrl: (id) => `https://vidsrc.cc/v2/embed/movie/${id}`,
-tvUrl: (id, s, e) => `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}`,
-},
-{
-name: "AutoEmbed",
-movieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}`,
-tvUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`,
-},
+  {
+    name: "VidLink Pro",
+    movieUrl: (id) => `https://vidlink.pro/movie/${id}`,
+    tvUrl: (id, seas, ep) => `https://vidlink.pro/tv/${id}/${seas}/${ep}`,
+  },
+  {
+    name: "VidSrc ME",
+    movieUrl: (id) => `https://vidsrc.me/embed/movie?tmdb=${id}`,
+    tvUrl: (id, seas, ep) => `https://vidsrc.me/embed/tv?tmdb=${id}&season=${seas}&episode=${ep}`,
+  },
+  {
+    name: "VidSrc CC",
+    movieUrl: (id) => `https://vidsrc.cc/v2/embed/movie/${id}`,
+    tvUrl: (id, seas, ep) => `https://vidsrc.cc/v2/embed/tv/${id}/${seas}/${ep}`,
+  },
+  {
+    name: "AutoEmbed",
+    movieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}`,
+    tvUrl: (id, seas, ep) => `https://player.autoembed.cc/embed/tv/${id}/${seas}/${ep}`,
+  },
 ];
 
 const CUSTOM_MEDIA_SERVERS: Record<string, string[] | null> = {
@@ -66,7 +66,7 @@ const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
 export default function WatchSection({
   id, type, seasons }: WatchSectionProps) {
-  const autoSwitchedRef = useRef<boolean>(false);
+  const hasAutoSwitchedRef = useRef<boolean>(false);
 const isTv = type === "tv";
 const initialSeason = useMemo(() => {
 if (!seasons || seasons.length === 0) return 1;
@@ -106,6 +106,9 @@ setSeason(initialSeason);
 setEpisode(1);
 setReportStatus("idle");
 }, [id, type, initialSeason]);
+  useEffect(() => {
+    hasAutoSwitchedRef.current = false;
+  }, [id, type, season, episode, selectedServerName]);
 
 useEffect(() => {
 let active = true;
@@ -318,19 +321,19 @@ return (
     </div>
   )}
 
-  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-gray-400 bg-gray-900/50 px-4 py-2 rounded-xl border border-gray-800/70">
+  <div className="flex flex-wrap items-center justify-between gap-3 text-xs text-zinc-300 bg-zinc-950/90 px-4 py-2.5 rounded-xl border border-white/10 backdrop-blur-sm">
     <span className="truncate">URL: {embedUrl}</span>
     <a
       href={embedUrl}
       target="_blank"
       rel="noopener noreferrer"
-      className="px-3 py-1 rounded-lg bg-gray-800 hover:bg-gray-700 text-white font-medium shrink-0"
+      className="px-3.5 py-1.5 rounded-lg bg-orange-500/90 hover:bg-orange-500 text-white font-semibold shrink-0 transition"
     >
       فتح في نافذة جديدة
     </a>
   </div>
 
-  <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-gray-800 shadow-2xl bg-black">
+  <div className="relative aspect-video w-full rounded-2xl overflow-hidden border border-white/10 shadow-2xl bg-zinc-950">
     <iframe
       src={embedUrl}
       onError={() =>
