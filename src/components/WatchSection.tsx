@@ -97,6 +97,31 @@ Array.from(new Set(typeof disabledServerNames !== "undefined" ? disabledServerNa
 );
 const activePool = visibleServers;
 
+  
+  useEffect(() => {
+    let active = true;
+    fetchDisabledServersForMedia(id)
+      .then((names) => {
+        if (!active) return;
+        const clean = Array.isArray(names) ? names : [];
+        setDisabledServerNames(clean);
+        const disabledSet = new Set(clean.map((n) => String(n).trim().toLowerCase()));
+        if (disabledSet.has(String(selectedServerName).trim().toLowerCase())) {
+          const fallback = baseServersForMedia.find(
+            (srv) => !disabledSet.has(String(srv.name).trim().toLowerCase())
+          );
+          if (fallback) {
+            setSelectedServerName(fallback.name);
+            setReportStatus("idle");
+          }
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [id]);
+
   const [reportStatus, setReportStatus] = useState<
 "idle" | "sending" | "sent" | "error"
 >("idle");
