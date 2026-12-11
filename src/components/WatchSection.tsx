@@ -106,6 +106,7 @@ const [autoSwitchNotice, setAutoSwitchNotice] = useState<string>("");
   const [probingServerName, setProbingServerName] = useState<string>("");
   const [failedProbeNames, setFailedProbeNames] = useState<string[]>([]);
 const [disabledServerNames, setDisabledServerNames] = useState<string[]>([]);
+  const [dbCustomServers, setDbCustomServers] = useState<Array<{ name: string; url: string }>>([]);
   const mediaKey = String(id ?? "").trim();
 const allowedNames = Object.prototype.hasOwnProperty.call(CUSTOM_MEDIA_SERVERS, mediaKey)
 ? CUSTOM_MEDIA_SERVERS[mediaKey]
@@ -120,6 +121,49 @@ const visibleServers = filterDisabledServers(
     Array.from(new Set(typeof disabledServerNames !== "undefined" ? disabledServerNames : []))
   );
   const activePool = visibleServers;
+
+useEffect(() => {
+let active = true;
+async function fetchMediaServers() {
+  if (!SUPABASE_URL || !SUPABASE_KEY || !id) {
+    if (active) setDbCustomServers([]);
+    return;
+  }
+  const mType = type === "tv" ? "tv" : "movie";
+  const sVal = type === "tv" ? Number(season || 1) : 0;
+  const eVal = type === "tv" ? Number(episode || 1) : 0;
+  const url = `${SUPABASE_URL}/rest/v1/media_servers?media_id=eq.${encodeURIComponent(String(id))}&media_type=eq.${encodeURIComponent(mType)}&season=eq.${sVal}&episode=eq.${eVal}&is_active=eq.true&order=created_at.asc`;
+  try {
+    const res = await fetch(url, {
+      headers: {
+        apikey: SUPABASE_KEY,
+        Authorization: `Bearer ${SUPABASE_KEY}`,
+      },
+      cache: "no-store",
+    });
+    if (!res.ok) {
+      if (active) setDbCustomServers([]);
+      return;
+    }
+    const rows = await res.json();
+    if (!active) return;
+    const mapped = Array.isArray(rows)
+      ? rows
+          .filter((r) => r && r.server_name && r.embed_url)
+          .map((r) => ({ name: String(r.server_name), url: String(r.embed_url) }))
+      : [];
+    setDbCustomServers(mapped);
+  } catch {
+    if (active) setDbCustomServers([]);
+  }
+}
+fetchMediaServers();
+return () => {
+  active = false;
+};
+}, [id, type, season, episode]);
+
+  const resolvedCustomMap = new Map<string, string>(dbCustomServers.map((item) => [item.name, item.url]));
 useEffect(() => {
 if (!Array.isArray(activePool) || activePool.length === 0) return;
 const exists = activePool.some((srv) => srv.name === selectedServerName);
