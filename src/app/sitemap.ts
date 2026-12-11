@@ -2,11 +2,24 @@ import type { MetadataRoute } from "next";
 
 export const revalidate = 3600;
 
+async function fetchTmdbIds(url: string): Promise<number[]> {
+  try {
+    const res = await fetch(url, { next: { revalidate: 3600 } });
+    if (!res.ok) return [];
+    const data = await res.json();
+    return Array.isArray(data?.results)
+      ? data.results.map((item: any) => Number(item?.id)).filter((id: number) => Number.isFinite(id) && id > 0)
+      : [];
+  } catch {
+    return [];
+  }
+}
+
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = "https://ftvision.cv";
   const now = new Date();
 
-  const staticRoutes = [
+  const staticRoutes: MetadataRoute.Sitemap = [
     "",
     "/series",
     "/anime",
@@ -19,8 +32,8 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: now,
-    changeFrequency: "daily" as const,
-    priority: route === "" ? 1.0 : route === "/series" || route === "/anime" ? 0.8 : 0.5,
+    changeFrequency: "daily",
+    priority: route === "" ? 1.0 : route === "/series" || route === "/anime" ? 0.85 : 0.5,
   }));
 
   const apiKey = (
@@ -29,52 +42,46 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ""
   ).trim();
 
-  if (!apiKey) {
-    return staticRoutes;
+  if (!apiKey) return staticRoutes;
+
+  const pages = Array.from({ length: 15 }, (_, i) => i + 1);
+  const requests: Promise<number[]>[] = [];
+
+  for (const page of pages) {
+    requests.push(
+      fetchTmdbIds(`https://api.themoviedb.org/3/movie/popular?api_key=${encodeURIComponent(apiKey)}&page=${page}`),
+      fetchTmdbIds(`https://api.themoviedb.org/3/movie/top_rated?api_key=${encodeURIComponent(apiKey)}&page=${page}`),
+      fetchTmdbIds(`https://api.themoviedb.org/3/tv/popular?api_key=${encodeURIComponent(apiKey)}&page=${page}`),
+      fetchTmdbIds(`https://api.themoviedb.org/3/discover/tv?api_key=${encodeURIComponent(apiKey)}&with_genres=16&sort_by=popularity.desc&page=${page}`)
+    );
   }
 
-  try {
-    const [moviesRes, tvRes] = await Promise.all([
-      fetch(`https://api.themoviedb.org/3/trending/movie/week?api_key=${encodeURIComponent(apiKey)}`, {
-        next: { revalidate: 3600 },
-      }),
-      fetch(`https://api.themoviedb.org/3/trending/tv/week?api_key=${encodeURIComponent(apiKey)}`, {
-        next: { revalidate: 3600 },
-      }),
-    ]);
+  const results = await Promise.all(requests);
+  const movieIds = new Set<number>();
+  const tvIds = new Set<number>();
 
-    const dynamicEntries: MetadataRoute.Sitemap = [];
-
-    if (moviesRes.ok) {
-      const moviesData = await moviesRes.json();
-      for (const m of Array.isArray(moviesData?.results) ? moviesData.results.slice(0, 40) : []) {
-        if (m?.id) {
-          dynamicEntries.push({
-            url: `${baseUrl}/watch/movie/${m.id}`,
-            lastModified: now,
-            changeFrequency: "daily",
-            priority: 0.7,
-          });
-        }
-      }
+  results.forEach((ids, idx) => {
+    const isMovie = idx % 4 === 0 || idx % 4 === 1;
+    for (const id of ids) {
+      if (isMovie) movieIds.add(id);
+      else tvIds.add(id);
     }
+  });
 
-    if (tvRes.ok) {
-      const tvData = await tvRes.json();
-      for (const t of Array.isArray(tvData?.results) ? tvData.results.slice(0, 40) : []) {
-        if (t?.id) {
-          dynamicEntries.push({
-            url: `${baseUrl}/watch/tv/${t.id}`,
-            lastModified: now,
-            changeFrequency: "daily",
-            priority: 0.7,
-          });
-        }
-      }
-    }
+  const dynamicRoutes: MetadataRoute.Sitemap = [
+    ...Array.from(movieIds).map((id) => ({
+      url: `${baseUrl}/watch/movie/${id}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+    ...Array.from(tvIds).map((id) => ({
+      url: `${baseUrl}/watch/tv/${id}`,
+      lastModified: now,
+      changeFrequency: "weekly" as const,
+      priority: 0.7,
+    })),
+  ];
 
-    return [...staticRoutes, ...dynamicEntries];
-  } catch {
-    return staticRoutes;
-  }
+  return [...staticRoutes, ...dynamicRoutes];
 }
