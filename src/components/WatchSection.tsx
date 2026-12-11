@@ -54,6 +54,13 @@ tvUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`,
 },
 ];
 
+const CUSTOM_MEDIA_SERVERS: Record<string, string[] | null> = {
+// مثال: رقم العمل كيعطي غير السيرفرات المسموحة ليه ([] = بلا سيرفرات، null = الكل)
+// "1437511": ["VidLink Pro", "VidSrc ME"],
+// "550": ["VidSrc ME", "AutoEmbed"],
+// "999999": [],
+};
+
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
@@ -73,6 +80,21 @@ const [episode, setEpisode] = useState<number>(1);
 const [healthData, setHealthData] = useState<ServerHealthState>({});
 const [autoSwitchNotice, setAutoSwitchNotice] = useState<string>("");
 const [disabledServerNames, setDisabledServerNames] = useState<string[]>([]);
+  const mediaKey = String(id ?? "").trim();
+const allowedNames = Object.prototype.hasOwnProperty.call(CUSTOM_MEDIA_SERVERS, mediaKey)
+? CUSTOM_MEDIA_SERVERS[mediaKey]
+: null;
+const baseServersForMedia = Array.isArray(allowedNames)
+? SERVER_TEMPLATES.filter((srv) =>
+    allowedNames.some((n) => n.trim().toLowerCase() === srv.name.trim().toLowerCase())
+  )
+: SERVER_TEMPLATES;
+const visibleServers = filterDisabledServers(
+baseServersForMedia,
+Array.from(new Set(typeof disabledServerNames !== "undefined" ? disabledServerNames : []))
+);
+const activePool = visibleServers;
+
   const [reportStatus, setReportStatus] = useState<
 "idle" | "sending" | "sent" | "error"
 >("idle");
@@ -95,11 +117,7 @@ return () => {
 };
 }, []);
 
-  const visibleServers = filterDisabledServers(
-    SERVER_TEMPLATES,
-    Array.from(new Set(typeof disabledServerNames !== "undefined" ? disabledServerNames : []))
-  );
-  const activePool = visibleServers;
+  
 
   useEffect(() => {
     if (visibleServers.length === 0) return;
