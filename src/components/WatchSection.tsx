@@ -138,6 +138,24 @@ if (!exists) {
   }, [id, type, season, episode]);
 
   useEffect(() => {
+    try {
+      const cacheKey = `ftvision_working_server:${String(type)}:${String(id)}:${String(season)}:${String(episode)}`;
+      const saved = localStorage.getItem(cacheKey);
+      if (saved && visibleServers.some((srv) => srv.name === saved)) {
+        setSelectedServerName(saved);
+      }
+    } catch {}
+  }, [id, type, season, episode, visibleServers]);
+
+  useEffect(() => {
+    try {
+      if (!selectedServerName) return;
+      const cacheKey = `ftvision_working_server:${String(type)}:${String(id)}:${String(season)}:${String(episode)}`;
+      localStorage.setItem(cacheKey, selectedServerName);
+    } catch {}
+  }, [selectedServerName, id, type, season, episode]);
+
+  useEffect(() => {
     if (!selectedServerName || activePool.length <= 1) return;
     const timer = setTimeout(() => {
       setFailedProbeNames((prev) => (prev.includes(selectedServerName) ? prev : [...prev, selectedServerName]));
@@ -146,7 +164,7 @@ if (!exists) {
         setSelectedServerName(nextSrv.name);
         setAutoSwitchNotice(`تم التحويل تلقائياً إلى ${nextSrv.name}`);
       }
-    }, 5500);
+    }, 2500);
     return () => clearTimeout(timer);
   }, [selectedServerName, activePool]);
 
