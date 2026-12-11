@@ -103,6 +103,8 @@ const [season, setSeason] = useState<number>(initialSeason);
 const [episode, setEpisode] = useState<number>(1);
 const [healthData, setHealthData] = useState<ServerHealthState>({});
 const [autoSwitchNotice, setAutoSwitchNotice] = useState<string>("");
+  const [probingServerName, setProbingServerName] = useState<string>("");
+  const [failedProbeNames, setFailedProbeNames] = useState<string[]>([]);
 const [disabledServerNames, setDisabledServerNames] = useState<string[]>([]);
   const mediaKey = String(id ?? "").trim();
 const allowedNames = Object.prototype.hasOwnProperty.call(CUSTOM_MEDIA_SERVERS, mediaKey)
@@ -128,6 +130,25 @@ if (!exists) {
 }
 }, [activePool, selectedServerName]);
 
+  useEffect(() => {
+    setFailedProbeNames([]);
+    if (visibleServers.length > 0) {
+      setSelectedServerName(visibleServers[0].name);
+    }
+  }, [id, type, season, episode]);
+
+  useEffect(() => {
+    if (!selectedServerName || activePool.length <= 1) return;
+    const timer = setTimeout(() => {
+      setFailedProbeNames((prev) => (prev.includes(selectedServerName) ? prev : [...prev, selectedServerName]));
+      const nextSrv = activePool.find((srv) => srv.name !== selectedServerName);
+      if (nextSrv) {
+        setSelectedServerName(nextSrv.name);
+        setAutoSwitchNotice(`تم التحويل تلقائياً إلى ${nextSrv.name}`);
+      }
+    }, 5500);
+    return () => clearTimeout(timer);
+  }, [selectedServerName, activePool]);
 
   const [reportStatus, setReportStatus] = useState<
 "idle" | "sending" | "sent" | "error"
