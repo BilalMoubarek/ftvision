@@ -52,13 +52,37 @@ name: "AutoEmbed",
 movieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}`,
 tvUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`,
 },
+  {
+    name: "VidSrc XYZ",
+    movieUrl: (id) => `https://vidsrc.xyz/embed/movie/${id}`,
+    tvUrl: (id, s, e) => `https://vidsrc.xyz/embed/tv/${id}/${s}-${e}`,
+  },
+  {
+    name: "VidSrc Pro",
+    movieUrl: (id) => `https://vidsrc.pro/embed/movie/${id}`,
+    tvUrl: (id, s, e) => `https://vidsrc.pro/embed/tv/${id}/${s}-${e}`,
+  },
+  {
+    name: "SuperEmbed",
+    movieUrl: (id) => `https://multiembed.mov/?video_id=${id}&tmdb=1`,
+    tvUrl: (id, s, e) => `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}`,
+  },
+  {
+    name: "2Embed",
+    movieUrl: (id) => `https://www.2embed.cc/embed/${id}`,
+    tvUrl: (id, s, e) => `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`,
+  },
 ];
 
 const CUSTOM_MEDIA_SERVERS: Record<string, string[] | null> = {
-// مثال: رقم العمل كيعطي غير السيرفرات المسموحة ليه ([] = بلا سيرفرات، null = الكل)
-// "1437511": ["VidLink Pro", "VidSrc ME"],
-// "550": ["VidSrc ME", "AutoEmbed"],
-// "999999": [],
+// مثال 1: غير سيرفر 1 و 2
+"1437511": ["VidLink Pro", "VidSrc ME"],
+// مثال 2: غير سيرفر 2 و 4
+"550": ["VidSrc ME", "AutoEmbed"],
+// مثال 3: بلا سيرفرات نهائياً
+"999999": [],
+// مثال 4: رجّع جميع السيرفرات العادية
+// "123456": null,
 };
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -94,6 +118,16 @@ baseServersForMedia,
 Array.from(new Set(typeof disabledServerNames !== "undefined" ? disabledServerNames : []))
 );
 const activePool = visibleServers;
+
+useEffect(() => {
+if (!Array.isArray(activePool) || activePool.length === 0) return;
+const exists = activePool.some((srv) => srv.name === selectedServerName);
+if (!exists) {
+  setSelectedServerName(activePool[0].name);
+  setAutoSwitchNotice("تم التحويل تلقائياً إلى سيرفر متاح");
+}
+}, [activePool, selectedServerName]);
+
 
   const [reportStatus, setReportStatus] = useState<
 "idle" | "sending" | "sent" | "error"
