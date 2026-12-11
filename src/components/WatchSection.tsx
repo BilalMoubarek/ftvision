@@ -181,7 +181,7 @@ return (
           السيرفر النشط: {activeTemplate.name}
         </h2>
         <p className="text-xs text-gray-400">
-          حالة الشبكة: {onlineCount}/{SERVER_TEMPLATES.length} سيرفرات شغالة
+          حالة الشبكة: {activePool.length}/{baseServersForMedia.length} سيرفرات شغالة
         </p>
       </div>
     </div>

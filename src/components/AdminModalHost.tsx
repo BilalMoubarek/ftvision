@@ -65,8 +65,8 @@ const ADMIN_PASS = 'bilal123';
 const QUICK_CHECK_SERVERS = [
   { id: "1", name: "VidLink Pro", url: "https://vidlink.pro" },
   { id: "2", name: "VidSrc ME", url: "https://vidsrc.me" },
-  { id: "3", name: "VidSrc CC", url: "https://vidsrc.cc" },
-  { id: "4", name: "AutoEmbed", url: "https://player.autoembed.cc" },
+  { id: "3", name: "VidSrc XYZ", url: "https://vidsrc.xyz" },
+  { id: "4", name: "EmbedSu", url: "https://embed.su" },
 ];
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
@@ -597,8 +597,8 @@ const loadSupabaseData = useCallback(async () => {
               {[
                 { id: '1', name: 'VidLink Pro' },
                 { id: '2', name: 'VidSrc ME' },
-                { id: '3', name: 'VidSrc CC' },
-                { id: '4', name: 'AutoEmbed' },
+                { id: '3', name: 'VidSrc XYZ' },
+                { id: '4', name: 'EmbedSu' },
               ].map((srv) => (
                 <label key={srv.id} className="flex items-center gap-3 bg-zinc-950 p-3 rounded-xl border border-zinc-800/80 cursor-pointer hover:border-zinc-700">
                   <input

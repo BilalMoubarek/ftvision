@@ -17,7 +17,14 @@ function getSupabaseClient() {
 
 export async function GET(req: NextRequest) {
   try {
-    const movieId = (req.nextUrl.searchParams.get("movieId") || "").trim();
+    const sp = req.nextUrl.searchParams;
+    const movieId = (
+      sp.get("movieId") ||
+      sp.get("movie_id") ||
+      sp.get("media_id") ||
+      ""
+    ).trim();
+
     if (!movieId) {
       return NextResponse.json({ disabledServers: [] });
     }
