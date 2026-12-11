@@ -101,37 +101,6 @@ const activePool = visibleServers;
 "idle" | "sending" | "sent" | "error"
 >("idle");
 
-useEffect(() => {
-setSeason(initialSeason);
-setEpisode(1);
-setReportStatus("idle");
-}, [id, type, initialSeason]);
-  useEffect(() => {
-    hasAutoSwitchedRef.current = false;
-  }, [id, type, season, episode, selectedServerName]);
-
-useEffect(() => {
-let active = true;
-
-async function loadHealth() {
-}
-
-loadHealth();
-return () => {
-  active = false;
-};
-}, []);
-
-  
-
-  useEffect(() => {
-    if (visibleServers.length === 0) return;
-    const exists = visibleServers.some((s: any) => s.name === selectedServerName);
-    if (!exists) {
-      setSelectedServerName(visibleServers[0].name);
-    }
-  }, [visibleServers, selectedServerName]);
-
 const currentIndex = activePool.findIndex(
 (s) => s.name === selectedServerName
 );
