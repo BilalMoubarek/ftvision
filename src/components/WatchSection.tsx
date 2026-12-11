@@ -108,14 +108,15 @@ const activeTemplate =
 currentIndex >= 0 ? activePool[currentIndex] : activePool[0];
 
 const switchToNextServer = (reasonText?: string) => {
-const nextIdx =
-  ((currentIndex >= 0 ? currentIndex : 0) + 1) % SERVER_TEMPLATES.length;
-const nextServer = SERVER_TEMPLATES[nextIdx];
-setSelectedServerName(nextServer.name);
-setReportStatus("idle");
-if (reasonText) {
-  setAutoSwitchNotice(reasonText);
-}
+  const pool = activePool.length > 0 ? activePool : SERVER_TEMPLATES;
+  const idxInPool = pool.findIndex((s) => s.name === selectedServerName);
+  const nextIdx = ((idxInPool >= 0 ? idxInPool : 0) + 1) % pool.length;
+  const nextServer = pool[nextIdx];
+  setSelectedServerName(nextServer.name);
+  setReportStatus("idle");
+  if (reasonText) {
+    setAutoSwitchNotice(reasonText);
+  }
 };
 
 const handleReportBroken = async () => {
