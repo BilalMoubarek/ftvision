@@ -43,7 +43,7 @@ export async function POST(req: NextRequest) {
 
     let query = supabase
       .from("reports")
-      .update({ status: normalizedStatus, updated_at: new Date().toISOString() });
+      .update({ status: normalizedStatus });
 
     if (id) {
       query = query.eq("id", id);
