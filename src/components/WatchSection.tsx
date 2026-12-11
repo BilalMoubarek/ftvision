@@ -33,45 +33,45 @@ status_code: number | null;
 
 const SERVER_TEMPLATES: ServerTemplate[] = [
 {
-name: "VidLink Pro",
-movieUrl: (id) => `https://vidlink.pro/movie/${id}`,
-tvUrl: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}`,
+name: "VideoTube",
+movieUrl: (id) => `https://videotube.example/embed/movie/${id}`,
+tvUrl: (id, seas, ep) => `https://videotube.example/embed/tv/${id}/${seas}/${ep}`,
 },
 {
-name: "VidSrc ME",
-movieUrl: (id) => `https://vidsrc.me/embed/movie/${id}`,
-tvUrl: (id, s, e) => `https://vidsrc.me/embed/tv/${id}/${s}-${e}`,
+name: "OkStream",
+movieUrl: (id) => `https://okstream.example/embed/movie/${id}`,
+tvUrl: (id, seas, ep) => `https://okstream.example/embed/tv/${id}/${seas}/${ep}`,
 },
 {
-name: "VidSrc CC",
-movieUrl: (id) => `https://vidsrc.cc/v2/embed/movie/${id}`,
-tvUrl: (id, s, e) => `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}`,
+name: "UpDown",
+movieUrl: (id) => `https://updown.example/embed/movie/${id}`,
+tvUrl: (id, seas, ep) => `https://updown.example/embed/tv/${id}/${seas}/${ep}`,
 },
 {
-name: "AutoEmbed",
-movieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}`,
-tvUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`,
+name: "Doodstream",
+movieUrl: (id) => `https://doodstream.example/e/${id}`,
+tvUrl: (id, seas, ep) => `https://doodstream.example/e/${id}-${seas}-${ep}`,
 },
-  {
-    name: "VidSrc XYZ",
-    movieUrl: (id) => `https://vidsrc.xyz/embed/movie/${id}`,
-    tvUrl: (id, s, e) => `https://vidsrc.xyz/embed/tv/${id}/${s}-${e}`,
-  },
-  {
-    name: "VidSrc Pro",
-    movieUrl: (id) => `https://vidsrc.pro/embed/movie/${id}`,
-    tvUrl: (id, s, e) => `https://vidsrc.pro/embed/tv/${id}/${s}-${e}`,
-  },
-  {
-    name: "SuperEmbed",
-    movieUrl: (id) => `https://multiembed.mov/?video_id=${id}&tmdb=1`,
-    tvUrl: (id, s, e) => `https://multiembed.mov/?video_id=${id}&tmdb=1&s=${s}&e=${e}`,
-  },
-  {
-    name: "2Embed",
-    movieUrl: (id) => `https://www.2embed.cc/embed/${id}`,
-    tvUrl: (id, s, e) => `https://www.2embed.cc/embedtv/${id}&s=${s}&e=${e}`,
-  },
+{
+name: "Byse",
+movieUrl: (id) => `https://byse.example/e/${id}`,
+tvUrl: (id, seas, ep) => `https://byse.example/e/${id}-${seas}-${ep}`,
+},
+{
+name: "Firestream",
+movieUrl: (id) => `https://firestream.example/e/${id}`,
+tvUrl: (id, seas, ep) => `https://firestream.example/e/${id}-${seas}-${ep}`,
+},
+{
+name: "Streamtape",
+movieUrl: (id) => `https://streamtape.com/e/${id}`,
+tvUrl: (id, seas, ep) => `https://streamtape.com/e/${id}-${seas}-${ep}`,
+},
+{
+name: "LuluStream",
+movieUrl: (id) => `https://lulustream.com/e/${id}`,
+tvUrl: (id, seas, ep) => `https://lulustream.com/e/${id}-${seas}-${ep}`,
+},
 ];
 
 const CUSTOM_MEDIA_SERVERS: Record<string, string[] | null> = {
@@ -89,7 +89,7 @@ const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
 export default function WatchSection({ id, type, seasons }: WatchSectionProps) {
-const isTv = type === "tv";
+  const isTv = type === "tv";
 const initialSeason = useMemo(() => {
 if (!seasons || seasons.length === 0) return 1;
 const firstValid = seasons.find((s) => s.season_number > 0);
@@ -97,7 +97,7 @@ return firstValid ? firstValid.season_number : seasons[0].season_number;
 }, [seasons]);
 
 const [selectedServerName, setSelectedServerName] = useState<string>(
-SERVER_TEMPLATES[0].name
+  SERVER_TEMPLATES[0]?.name || ""
 );
 const [season, setSeason] = useState<number>(initialSeason);
 const [episode, setEpisode] = useState<number>(1);
@@ -116,11 +116,10 @@ const baseServersForMedia = Array.isArray(allowedNames)
   )
 : SERVER_TEMPLATES;
 const visibleServers = filterDisabledServers(
-baseServersForMedia,
-Array.from(new Set(typeof disabledServerNames !== "undefined" ? disabledServerNames : []))
-);
-const activePool = visibleServers;
-
+    baseServersForMedia,
+    Array.from(new Set(typeof disabledServerNames !== "undefined" ? disabledServerNames : []))
+  );
+  const activePool = visibleServers;
 useEffect(() => {
 if (!Array.isArray(activePool) || activePool.length === 0) return;
 const exists = activePool.some((srv) => srv.name === selectedServerName);
