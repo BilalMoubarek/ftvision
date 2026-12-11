@@ -43,14 +43,14 @@ const SERVER_TEMPLATES: ServerTemplate[] = [
     tvUrl: (id, seas, ep) => `https://vidsrc.me/embed/tv?tmdb=${id}&season=${seas}&episode=${ep}`,
   },
   {
-    name: "VidSrc CC",
-    movieUrl: (id) => `https://vidsrc.cc/v2/embed/movie/${id}`,
-    tvUrl: (id, seas, ep) => `https://vidsrc.cc/v2/embed/tv/${id}/${seas}/${ep}`,
+    name: "VidSrc XYZ",
+    movieUrl: (id) => `https://vidsrc.xyz/embed/movie/${id}`,
+    tvUrl: (id, seas, ep) => `https://vidsrc.xyz/embed/tv/${id}/${seas}-${ep}`,
   },
   {
-    name: "AutoEmbed",
-    movieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}`,
-    tvUrl: (id, seas, ep) => `https://player.autoembed.cc/embed/tv/${id}/${seas}/${ep}`,
+    name: "EmbedSu",
+    movieUrl: (id) => `https://embed.su/embed/movie/${id}`,
+    tvUrl: (id, seas, ep) => `https://embed.su/embed/tv/${id}/${seas}/${ep}`,
   },
 ];
 
