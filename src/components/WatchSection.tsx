@@ -1,6 +1,6 @@
 "use client";
 
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useState, useRef } from "react";
 import { fetchDisabledServersForMedia, filterDisabledServers } from "@/lib/watchServerFilter";
 
 export interface SeasonItem {
@@ -33,63 +33,41 @@ status_code: number | null;
 
 const SERVER_TEMPLATES: ServerTemplate[] = [
 {
-name: "VideoTube",
-movieUrl: (id) => `https://videotube.example/embed/movie/${id}`,
-tvUrl: (id, seas, ep) => `https://videotube.example/embed/tv/${id}/${seas}/${ep}`,
+name: "VidLink Pro",
+movieUrl: (id) => `https://vidlink.pro/movie/${id}`,
+tvUrl: (id, s, e) => `https://vidlink.pro/tv/${id}/${s}/${e}`,
 },
 {
-name: "OkStream",
-movieUrl: (id) => `https://okstream.example/embed/movie/${id}`,
-tvUrl: (id, seas, ep) => `https://okstream.example/embed/tv/${id}/${seas}/${ep}`,
+name: "VidSrc ME",
+movieUrl: (id) => `https://vidsrc.me/embed/movie/${id}`,
+tvUrl: (id, s, e) => `https://vidsrc.me/embed/tv/${id}/${s}-${e}`,
 },
 {
-name: "UpDown",
-movieUrl: (id) => `https://updown.example/embed/movie/${id}`,
-tvUrl: (id, seas, ep) => `https://updown.example/embed/tv/${id}/${seas}/${ep}`,
+name: "VidSrc CC",
+movieUrl: (id) => `https://vidsrc.cc/v2/embed/movie/${id}`,
+tvUrl: (id, s, e) => `https://vidsrc.cc/v2/embed/tv/${id}/${s}/${e}`,
 },
 {
-name: "Doodstream",
-movieUrl: (id) => `https://doodstream.example/e/${id}`,
-tvUrl: (id, seas, ep) => `https://doodstream.example/e/${id}-${seas}-${ep}`,
-},
-{
-name: "Byse",
-movieUrl: (id) => `https://byse.example/e/${id}`,
-tvUrl: (id, seas, ep) => `https://byse.example/e/${id}-${seas}-${ep}`,
-},
-{
-name: "Firestream",
-movieUrl: (id) => `https://firestream.example/e/${id}`,
-tvUrl: (id, seas, ep) => `https://firestream.example/e/${id}-${seas}-${ep}`,
-},
-{
-name: "Streamtape",
-movieUrl: (id) => `https://streamtape.com/e/${id}`,
-tvUrl: (id, seas, ep) => `https://streamtape.com/e/${id}-${seas}-${ep}`,
-},
-{
-name: "LuluStream",
-movieUrl: (id) => `https://lulustream.com/e/${id}`,
-tvUrl: (id, seas, ep) => `https://lulustream.com/e/${id}-${seas}-${ep}`,
+name: "AutoEmbed",
+movieUrl: (id) => `https://player.autoembed.cc/embed/movie/${id}`,
+tvUrl: (id, s, e) => `https://player.autoembed.cc/embed/tv/${id}/${s}/${e}`,
 },
 ];
 
 const CUSTOM_MEDIA_SERVERS: Record<string, string[] | null> = {
-// مثال 1: غير سيرفر 1 و 2
-"1437511": ["VidLink Pro", "VidSrc ME"],
-// مثال 2: غير سيرفر 2 و 4
-"550": ["VidSrc ME", "AutoEmbed"],
-// مثال 3: بلا سيرفرات نهائياً
-"999999": [],
-// مثال 4: رجّع جميع السيرفرات العادية
-// "123456": null,
+// مثال: رقم العمل كيعطي غير السيرفرات المسموحة ليه ([] = بلا سيرفرات، null = الكل)
+// "1437511": ["VidLink Pro", "VidSrc ME"],
+// "550": ["VidSrc ME", "AutoEmbed"],
+// "999999": [],
 };
 
 const SUPABASE_URL = process.env.NEXT_PUBLIC_SUPABASE_URL || "";
 const SUPABASE_KEY = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || "";
 
-export default function WatchSection({ id, type, seasons }: WatchSectionProps) {
-  const isTv = type === "tv";
+export default function WatchSection({
+  id, type, seasons }: WatchSectionProps) {
+  const autoSwitchedRef = useRef<boolean>(false);
+const isTv = type === "tv";
 const initialSeason = useMemo(() => {
 if (!seasons || seasons.length === 0) return 1;
 const firstValid = seasons.find((s) => s.season_number > 0);
@@ -97,16 +75,13 @@ return firstValid ? firstValid.season_number : seasons[0].season_number;
 }, [seasons]);
 
 const [selectedServerName, setSelectedServerName] = useState<string>(
-  SERVER_TEMPLATES[0]?.name || ""
+SERVER_TEMPLATES[0].name
 );
 const [season, setSeason] = useState<number>(initialSeason);
 const [episode, setEpisode] = useState<number>(1);
 const [healthData, setHealthData] = useState<ServerHealthState>({});
 const [autoSwitchNotice, setAutoSwitchNotice] = useState<string>("");
-  const [probingServerName, setProbingServerName] = useState<string>("");
-  const [failedProbeNames, setFailedProbeNames] = useState<string[]>([]);
 const [disabledServerNames, setDisabledServerNames] = useState<string[]>([]);
-  const [dbCustomServers, setDbCustomServers] = useState<Array<{ name: string; url: string }>>([]);
   const mediaKey = String(id ?? "").trim();
 const allowedNames = Object.prototype.hasOwnProperty.call(CUSTOM_MEDIA_SERVERS, mediaKey)
 ? CUSTOM_MEDIA_SERVERS[mediaKey]
@@ -117,99 +92,10 @@ const baseServersForMedia = Array.isArray(allowedNames)
   )
 : SERVER_TEMPLATES;
 const visibleServers = filterDisabledServers(
-    baseServersForMedia,
-    Array.from(new Set(typeof disabledServerNames !== "undefined" ? disabledServerNames : []))
-  );
-  const activePool = visibleServers;
-
-useEffect(() => {
-let active = true;
-async function fetchMediaServers() {
-  if (!SUPABASE_URL || !SUPABASE_KEY || !id) {
-    if (active) setDbCustomServers([]);
-    return;
-  }
-  const mType = type === "tv" ? "tv" : "movie";
-  const sVal = type === "tv" ? Number(season || 1) : 0;
-  const eVal = type === "tv" ? Number(episode || 1) : 0;
-  const url = `${SUPABASE_URL}/rest/v1/media_servers?media_id=eq.${encodeURIComponent(String(id))}&media_type=eq.${encodeURIComponent(mType)}&season=eq.${sVal}&episode=eq.${eVal}&is_active=eq.true&order=created_at.asc`;
-  try {
-    const res = await fetch(url, {
-      headers: {
-        apikey: SUPABASE_KEY,
-        Authorization: `Bearer ${SUPABASE_KEY}`,
-      },
-      cache: "no-store",
-    });
-    if (!res.ok) {
-      if (active) setDbCustomServers([]);
-      return;
-    }
-    const rows = await res.json();
-    if (!active) return;
-    const mapped = Array.isArray(rows)
-      ? rows
-          .filter((r) => r && r.server_name && r.embed_url)
-          .map((r) => ({ name: String(r.server_name), url: String(r.embed_url) }))
-      : [];
-    setDbCustomServers(mapped);
-  } catch {
-    if (active) setDbCustomServers([]);
-  }
-}
-fetchMediaServers();
-return () => {
-  active = false;
-};
-}, [id, type, season, episode]);
-
-  const resolvedCustomMap = new Map<string, string>(dbCustomServers.map((item) => [item.name, item.url]));
-useEffect(() => {
-if (!Array.isArray(activePool) || activePool.length === 0) return;
-const exists = activePool.some((srv) => srv.name === selectedServerName);
-if (!exists) {
-  setSelectedServerName(activePool[0].name);
-  setAutoSwitchNotice("تم التحويل تلقائياً إلى سيرفر متاح");
-}
-}, [activePool, selectedServerName]);
-
-  useEffect(() => {
-    setFailedProbeNames([]);
-    if (visibleServers.length > 0) {
-      setSelectedServerName(visibleServers[0].name);
-    }
-  }, [id, type, season, episode]);
-
-  useEffect(() => {
-    try {
-      const cacheKey = `ftvision_working_server:${String(type)}:${String(id)}:${String(season)}:${String(episode)}`;
-      const saved = localStorage.getItem(cacheKey);
-      if (saved && visibleServers.some((srv) => srv.name === saved)) {
-        setSelectedServerName(saved);
-      }
-    } catch {}
-  }, [id, type, season, episode, visibleServers]);
-
-  useEffect(() => {
-    try {
-      if (!selectedServerName) return;
-      const cacheKey = `ftvision_working_server:${String(type)}:${String(id)}:${String(season)}:${String(episode)}`;
-      localStorage.setItem(cacheKey, selectedServerName);
-    } catch {}
-  }, [selectedServerName, id, type, season, episode]);
-
-  useEffect(() => {
-    if (!selectedServerName || activePool.length <= 1) return;
-    const timer = setTimeout(() => {
-      setFailedProbeNames((prev) => (prev.includes(selectedServerName) ? prev : [...prev, selectedServerName]));
-      const nextSrv = activePool.find((srv) => srv.name !== selectedServerName);
-      if (nextSrv) {
-        setSelectedServerName(nextSrv.name);
-        setAutoSwitchNotice(`تم التحويل تلقائياً إلى ${nextSrv.name}`);
-      }
-    }, 2500);
-    return () => clearTimeout(timer);
-  }, [selectedServerName, activePool]);
+baseServersForMedia,
+Array.from(new Set(typeof disabledServerNames !== "undefined" ? disabledServerNames : []))
+);
+const activePool = visibleServers;
 
   const [reportStatus, setReportStatus] = useState<
 "idle" | "sending" | "sent" | "error"
