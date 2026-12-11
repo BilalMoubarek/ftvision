@@ -67,3 +67,39 @@ export async function POST(req: NextRequest) {
     );
   }
 }
+
+export async function DELETE(req: NextRequest) {
+  try {
+    const supabase = getSupabaseClient();
+    if (!supabase) {
+      return NextResponse.json(
+        { error: "Missing Supabase URL or key in environment" },
+        { status: 500 }
+      );
+    }
+
+    let id = (req.nextUrl.searchParams.get("id") || "").trim();
+    if (!id) {
+      try {
+        const body = await req.json();
+        id = String(body?.id || "").trim();
+      } catch {}
+    }
+
+    if (!id) {
+      return NextResponse.json({ error: "Missing report id" }, { status: 400 });
+    }
+
+    const { error } = await supabase.from("reports").delete().eq("id", id);
+    if (error) {
+      return NextResponse.json({ error: error.message }, { status: 500 });
+    }
+
+    return NextResponse.json({ ok: true, deletedId: id });
+  } catch (err: any) {
+    return NextResponse.json(
+      { error: err?.message || "Unexpected server error" },
+      { status: 500 }
+    );
+  }
+}
