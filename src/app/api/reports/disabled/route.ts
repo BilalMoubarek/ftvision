@@ -39,7 +39,7 @@ export async function GET(req: NextRequest) {
     const disabledServers = Array.from(
       new Set(
         data
-          .filter((row: any) => String(row.movie_id ?? row.media_id ?? "") === movieId)
+          .filter((row: any) => String(row.movie_id ?? row.media_id ?? "").trim() === movieId)
           .map((row: any) => String(row.server_name ?? row.title ?? "").trim())
           .filter(Boolean)
       )

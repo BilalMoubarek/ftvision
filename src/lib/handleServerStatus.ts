@@ -1,5 +1,5 @@
 import type { Dispatch, SetStateAction } from "react";
-import { postServerStatusUpdate } from "./serverStatusClient";
+import { postServerStatusUpdate, type ServerStatusValue } from "./serverStatusClient";
 
 export type ReportRow = {
   id?: string | number;
@@ -13,13 +13,13 @@ export type ReportRow = {
 
 export async function runServerStatusUpdate(params: {
   report: ReportRow;
-  nextStatus: "out_of_service" | "active" | "disabled" | "resolved";
+  nextStatus: ServerStatusValue;
   setSupabaseReports: Dispatch<SetStateAction<ReportRow[]>>;
   setUpdatingReportId: Dispatch<SetStateAction<string | null>>;
 }) {
   const { report, nextStatus, setSupabaseReports, setUpdatingReportId } = params;
-  const movieId = report.movie_id ?? report.media_id ?? "";
-  const serverName = report.server_name ?? report.title ?? "";
+  const movieId = String(report.movie_id ?? report.media_id ?? "").trim();
+  const serverName = String(report.server_name ?? report.title ?? "").trim();
   const rowKey = String(report.id ?? `${movieId}-${serverName}`);
 
   setUpdatingReportId(rowKey);
@@ -28,15 +28,18 @@ export async function runServerStatusUpdate(params: {
       id: report.id,
       movieId,
       serverName,
-      status: nextStatus as any,
+      status: nextStatus,
     });
 
     setSupabaseReports((prev) =>
       prev.map((item) => {
-        const sameId = report.id != null && item.id === report.id;
+        const sameId = report.id != null && String(item.id) === String(report.id);
+        const itemMovieId = String(item.movie_id ?? item.media_id ?? "").trim();
+        const itemServer = String(item.server_name ?? item.title ?? "").trim();
         const samePair =
-          String(item.movie_id ?? item.media_id ?? "") === String(movieId) &&
-          (item.server_name ?? item.title ?? "") === serverName;
+          movieId !== "" &&
+          itemMovieId === movieId &&
+          itemServer.toLowerCase() === serverName.toLowerCase();
         return sameId || samePair ? { ...item, status: nextStatus } : item;
       })
     );

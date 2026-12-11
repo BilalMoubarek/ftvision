@@ -32,8 +32,9 @@ export async function POST(req: NextRequest) {
 
     const body = await req.json();
     const { id, movieId, serverName, status } = body;
+    const normalizedStatus = status === "active" ? "resolved" : status;
 
-    if (!status || (!id && (!movieId || !serverName))) {
+    if (!normalizedStatus || (!id && (!movieId || !serverName))) {
       return NextResponse.json(
         { error: "Missing required fields (id or movieId + serverName + status)" },
         { status: 400 }
@@ -42,12 +43,14 @@ export async function POST(req: NextRequest) {
 
     let query = supabase
       .from("reports")
-      .update({ status, updated_at: new Date().toISOString() });
+      .update({ status: normalizedStatus, updated_at: new Date().toISOString() });
 
     if (id) {
       query = query.eq("id", id);
     } else {
-      query = query.eq("movie_id", String(movieId)).eq("server_name", serverName);
+      query = query
+        .eq("movie_id", String(movieId).trim())
+        .eq("server_name", String(serverName).trim());
     }
 
     const { data, error } = await query.select();

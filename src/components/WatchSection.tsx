@@ -99,7 +99,7 @@ return () => {
     SERVER_TEMPLATES,
     Array.from(new Set(typeof disabledServerNames !== "undefined" ? disabledServerNames : []))
   );
-  const activePool = visibleServers.length > 0 ? visibleServers : SERVER_TEMPLATES;
+  const activePool = visibleServers;
 
   useEffect(() => {
     if (visibleServers.length === 0) return;

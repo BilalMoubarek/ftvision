@@ -1,8 +1,10 @@
+export type ServerStatusValue = "disabled" | "resolved";
+
 export async function postServerStatusUpdate(params: {
   id?: string | number;
   movieId: string | number;
   serverName: string;
-  status: "out_of_service" | "active";
+  status: ServerStatusValue;
 }) {
   const res = await fetch("/api/admin/reports/status", {
     method: "POST",
@@ -10,12 +12,12 @@ export async function postServerStatusUpdate(params: {
     body: JSON.stringify({
       id: params.id,
       movieId: String(params.movieId),
-      serverName: params.serverName,
+      serverName: String(params.serverName).trim(),
       status: params.status,
     }),
   });
 
-  const data = await res.json();
+  const data = await res.json().catch(() => ({}));
   if (!res.ok || !data?.ok) {
     throw new Error(data?.error || "Failed to update server status");
   }
